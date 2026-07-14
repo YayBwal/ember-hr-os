@@ -79,14 +79,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Mandai" },
+      { title: "App" },
       {
         name: "description",
         content:
-          "Mandai unifies recruitment, operations, delivery, and MMK payroll into one real-time AI HR operating system.",
+          "App unifies recruitment, operations, delivery, and MMK payroll into one real-time AI HR operating system.",
       },
-      { name: "author", content: "Mandai" },
-      { property: "og:title", content: "Mandai" },
+      { name: "author", content: "App" },
+      { property: "og:title", content: "App" },
       {
         property: "og:description",
         content:
@@ -94,12 +94,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Mandai" },
+      { name: "twitter:title", content: "App" },
       { name: "description", content: "AI Operations Layer for Enterprise HR" },
       { property: "og:description", content: "AI Operations Layer for Enterprise HR" },
       { name: "twitter:description", content: "AI Operations Layer for Enterprise HR" },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/9bb709f9-2643-4581-8e0e-f708429cf39d" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/9bb709f9-2643-4581-8e0e-f708429cf39d" },
+      {
+        property: "og:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/9bb709f9-2643-4581-8e0e-f708429cf39d",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/9bb709f9-2643-4581-8e0e-f708429cf39d",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -110,7 +118,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
       },
     ],
-
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -139,7 +146,7 @@ function RootComponent() {
   useEffect(() => {
     // Apply theme early to avoid flash
     if (typeof window !== "undefined") {
-      const stored = window.localStorage.getItem("mandai-theme");
+      const stored = window.localStorage.getItem("app-theme");
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       const dark = stored === "dark" || (!stored && prefersDark);
       document.documentElement.classList.toggle("dark", dark);

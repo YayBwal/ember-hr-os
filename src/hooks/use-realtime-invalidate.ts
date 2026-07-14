@@ -9,7 +9,9 @@ import { supabase } from "@/integrations/supabase/client";
 export function useRealtimeInvalidate(tables: string[], keys: (string | string[])[]) {
   const qc = useQueryClient();
   useEffect(() => {
-    const channel = supabase.channel(`rt-${tables.join("-")}-${Math.random().toString(36).slice(2, 8)}`);
+    const channel = supabase.channel(
+      `rt-${tables.join("-")}-${Math.random().toString(36).slice(2, 8)}`,
+    );
     for (const t of tables) {
       (channel as unknown as { on: (...args: unknown[]) => unknown }).on(
         "postgres_changes",

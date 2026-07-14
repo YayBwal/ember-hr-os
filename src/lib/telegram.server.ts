@@ -16,11 +16,16 @@ export async function tgCall(method: string, body: Record<string, unknown>) {
     body: JSON.stringify(body),
   });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`Telegram ${method} failed [${res.status}]: ${JSON.stringify(json)}`);
+  if (!res.ok)
+    throw new Error(`Telegram ${method} failed [${res.status}]: ${JSON.stringify(json)}`);
   return json;
 }
 
-export async function tgSendMessage(chatId: number | string, text: string, extra: Record<string, unknown> = {}) {
+export async function tgSendMessage(
+  chatId: number | string,
+  text: string,
+  extra: Record<string, unknown> = {},
+) {
   return tgCall("sendMessage", { chat_id: chatId, text, parse_mode: "HTML", ...extra });
 }
 
@@ -37,7 +42,10 @@ export function ratingKeyboard() {
 export function mainMenuKeyboard() {
   return {
     reply_markup: {
-      keyboard: [[{ text: "📋 Take Survey" }, { text: "⚠️ Report Incident" }], [{ text: "❌ Cancel" }]],
+      keyboard: [
+        [{ text: "📋 Take Survey" }, { text: "⚠️ Report Incident" }],
+        [{ text: "❌ Cancel" }],
+      ],
       resize_keyboard: true,
     },
   };

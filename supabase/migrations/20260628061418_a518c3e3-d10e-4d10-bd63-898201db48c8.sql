@@ -8,7 +8,7 @@ DECLARE
 BEGIN
   SELECT id INTO v_org FROM public.organizations ORDER BY created_at ASC LIMIT 1;
   IF v_org IS NULL THEN
-    INSERT INTO public.organizations(name) VALUES ('Mandai') RETURNING id INTO v_org;
+    INSERT INTO public.organizations(name) VALUES ('Company') RETURNING id INTO v_org;
   END IF;
 
   SELECT id INTO v_uid FROM auth.users WHERE lower(email) = v_email;

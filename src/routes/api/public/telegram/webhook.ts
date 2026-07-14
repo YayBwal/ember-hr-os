@@ -1,7 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { createHash, timingSafeEqual, randomUUID } from "crypto";
-import { tgCall, tgSendMessage, ratingKeyboard, mainMenuKeyboard, removeKeyboard } from "@/lib/telegram.server";
+import {
+  tgCall,
+  tgSendMessage,
+  ratingKeyboard,
+  mainMenuKeyboard,
+  removeKeyboard,
+} from "@/lib/telegram.server";
 import { ROLE_PRESETS } from "@/lib/roles";
 
 function deriveSecret(apiKey: string) {
@@ -43,13 +49,22 @@ function sb() {
 }
 
 async function getSession(chatId: number): Promise<SessionState> {
-  const { data } = await sb().from("telegram_sessions").select("state").eq("chat_id", chatId).maybeSingle();
+  const { data } = await sb()
+    .from("telegram_sessions")
+    .select("state")
+    .eq("chat_id", chatId)
+    .maybeSingle();
   return ((data?.state as SessionState) ?? {}) as SessionState;
 }
 async function setSession(chatId: number, state: SessionState, org_id?: string | null) {
   await sb()
     .from("telegram_sessions")
-    .upsert({ chat_id: chatId, state: state as never, org_id: org_id ?? null, updated_at: new Date().toISOString() });
+    .upsert({
+      chat_id: chatId,
+      state: state as never,
+      org_id: org_id ?? null,
+      updated_at: new Date().toISOString(),
+    });
 }
 
 async function startMenu(chatId: number) {
@@ -86,7 +101,11 @@ async function startSurvey(chatId: number, state: SessionState) {
     .eq("status", "active")
     .order("created_at", { ascending: false });
   if (!surveys || surveys.length === 0) {
-    await tgSendMessage(chatId, "No active surveys right now. Check back later.", mainMenuKeyboard());
+    await tgSendMessage(
+      chatId,
+      "No active surveys right now. Check back later.",
+      mainMenuKeyboard(),
+    );
     state.step = "menu";
     await setSession(chatId, state);
     return;
@@ -96,14 +115,20 @@ async function startSurvey(chatId: number, state: SessionState) {
   keyboard.push([{ text: "❌ Cancel" }]);
   state.step = "survey_pick";
   await setSession(chatId, state);
-  await tgSendMessage(chatId, "Pick a survey:", { reply_markup: { keyboard, resize_keyboard: true, one_time_keyboard: true } });
+  await tgSendMessage(chatId, "Pick a survey:", {
+    reply_markup: { keyboard, resize_keyboard: true, one_time_keyboard: true },
+  });
 }
 
 async function askNextQuestion(chatId: number, state: SessionState) {
   const idx = state.q_index ?? 0;
   const qid = state.question_ids?.[idx];
   if (!qid) {
-    await tgSendMessage(chatId, "✅ Thanks! Your responses were submitted anonymously.", mainMenuKeyboard());
+    await tgSendMessage(
+      chatId,
+      "✅ Thanks! Your responses were submitted anonymously.",
+      mainMenuKeyboard(),
+    );
     state.step = "menu";
     state.survey_id = undefined;
     state.question_ids = undefined;
@@ -126,7 +151,9 @@ async function askNextQuestion(chatId: number, state: SessionState) {
 }
 
 // Download a Telegram document via the connector gateway and return bytes + filename.
-async function downloadTelegramFile(fileId: string): Promise<{ bytes: Buffer; filename: string; mime: string }> {
+async function downloadTelegramFile(
+  fileId: string,
+): Promise<{ bytes: Buffer; filename: string; mime: string }> {
   const fileResp = await tgCall("getFile", { file_id: fileId });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const filePath = (fileResp as any)?.result?.file_path as string | undefined;
@@ -149,7 +176,11 @@ async function downloadTelegramFile(fileId: string): Promise<{ bytes: Buffer; fi
 async function handleCvUpload(chatId: number, state: SessionState, doc: any) {
   const role = state.apply_role;
   if (!role) {
-    await tgSendMessage(chatId, "Please start with /apply and pick a position first.", removeKeyboard());
+    await tgSendMessage(
+      chatId,
+      "Please start with /apply and pick a position first.",
+      removeKeyboard(),
+    );
     return;
   }
   const fileName = String(doc?.file_name ?? "cv.pdf");
@@ -182,7 +213,7 @@ async function handleCvUpload(chatId: number, state: SessionState, doc: any) {
     });
     if (upErr) throw new Error(upErr.message);
 
-    // Pick an org to attach to (single-org system uses Mandai; first one wins).
+    // Pick an org to attach to (single-org system uses App; first one wins).
     const { data: org } = await sb().from("organizations").select("id").limit(1).maybeSingle();
     const orgId = (org?.id as string | undefined) ?? null;
     if (!orgId) throw new Error("No organization configured");
@@ -229,10 +260,18 @@ async function handleCvUpload(chatId: number, state: SessionState, doc: any) {
         const others = dupes ?? [];
         if (others.length > 0) {
           // Remove the new duplicate row and uploaded CV
-          await sb().from("candidates").delete().eq("id", created.id as string);
-          await sb().storage.from("candidate-cvs").remove([storagePath]).catch(() => {});
+          await sb()
+            .from("candidates")
+            .delete()
+            .eq("id", created.id as string);
+          await sb()
+            .storage.from("candidate-cvs")
+            .remove([storagePath])
+            .catch(() => {});
 
-          const sameRole = others.find((o: { role_applied: string | null }) => (o.role_applied ?? "") === role);
+          const sameRole = others.find(
+            (o: { role_applied: string | null }) => (o.role_applied ?? "") === role,
+          );
           const tooMany = others.length >= 3;
           const msg = tooMany
             ? `⚠️ <b>Too many applications</b>\n\nWe've received <b>${others.length}</b> applications from <code>${escapeHtml(parsed.email)}</code> already. Please wait for our team to review them before applying again.`
@@ -258,7 +297,6 @@ async function handleCvUpload(chatId: number, state: SessionState, doc: any) {
         mainMenuKeyboard(),
       );
     }
-
 
     await setSession(chatId, { step: "menu", apply_role: undefined });
   } catch (e) {
@@ -288,10 +326,7 @@ async function handleMessage(update: any) {
     return handleCvUpload(chatId, state, msg.document);
   }
   if (msg.document && state.step !== "apply_await_cv") {
-    await tgSendMessage(
-      chatId,
-      "📄 To submit a CV, send /apply first and pick a position.",
-    );
+    await tgSendMessage(chatId, "📄 To submit a CV, send /apply first and pick a position.");
     return;
   }
 
@@ -404,8 +439,15 @@ async function handleMessage(update: any) {
       );
       return;
     }
-    await sb().from("employees").update({ telegram_chat_id: chatId }).eq("id", match.id as string);
-    state = { step: "menu", employee_id: match.id as string, department: match.department as string };
+    await sb()
+      .from("employees")
+      .update({ telegram_chat_id: chatId })
+      .eq("id", match.id as string);
+    state = {
+      step: "menu",
+      employee_id: match.id as string,
+      department: match.department as string,
+    };
     await setSession(chatId, state, match.org_id as string);
     await tgSendMessage(chatId, `✅ Linked! Hi <b>${match.full_name}</b>.`);
     return startMenu(chatId);
@@ -455,24 +497,31 @@ async function handleMessage(update: any) {
   if (state.step === "survey_answer" && state.survey_id && state.question_ids) {
     const idx = state.q_index ?? 0;
     const qid = state.question_ids[idx];
-    const { data: q } = await sb().from("survey_questions").select("question_type").eq("id", qid).maybeSingle();
+    const { data: q } = await sb()
+      .from("survey_questions")
+      .select("question_type")
+      .eq("id", qid)
+      .maybeSingle();
     const qType = (q?.question_type as string) ?? "text";
     let rating: number | null = null;
     let comment: string | null = null;
     if (qType === "rating") {
       const n = parseInt(text, 10);
-      if (!Number.isFinite(n) || n < 1 || n > 5) return tgSendMessage(chatId, "Please rate 1–5.", ratingKeyboard());
+      if (!Number.isFinite(n) || n < 1 || n > 5)
+        return tgSendMessage(chatId, "Please rate 1–5.", ratingKeyboard());
       rating = n;
     } else {
       comment = text;
     }
-    await sb().from("feedback_responses").insert({
-      survey_id: state.survey_id,
-      question_id: qid,
-      department: state.department ?? null,
-      rating_value: rating,
-      text_comment: comment,
-    });
+    await sb()
+      .from("feedback_responses")
+      .insert({
+        survey_id: state.survey_id,
+        question_id: qid,
+        department: state.department ?? null,
+        rating_value: rating,
+        text_comment: comment,
+      });
     state.q_index = idx + 1;
     await setSession(chatId, state);
     return askNextQuestion(chatId, state);
@@ -486,7 +535,10 @@ async function handleMessage(update: any) {
     await setSession(chatId, state);
     return tgSendMessage(chatId, "Category? (e.g. Bullying, Harassment, Misconduct, Other)", {
       reply_markup: {
-        keyboard: [[{ text: "Bullying" }, { text: "Harassment" }], [{ text: "Misconduct" }, { text: "Other" }]],
+        keyboard: [
+          [{ text: "Bullying" }, { text: "Harassment" }],
+          [{ text: "Misconduct" }, { text: "Other" }],
+        ],
         resize_keyboard: true,
         one_time_keyboard: true,
       },
@@ -497,7 +549,11 @@ async function handleMessage(update: any) {
     state.report.category = text;
     state.step = "report_description";
     await setSession(chatId, state);
-    return tgSendMessage(chatId, "Please describe what happened. Your name will <b>not</b> be stored.", removeKeyboard());
+    return tgSendMessage(
+      chatId,
+      "Please describe what happened. Your name will <b>not</b> be stored.",
+      removeKeyboard(),
+    );
   }
   if (state.step === "report_description") {
     const subj = state.report?.subject ?? null;
@@ -514,17 +570,22 @@ async function handleMessage(update: any) {
         subject_name = byCode.full_name as string;
       }
     }
-    await sb().from("employee_incident_reports").insert({
-      org_id: emp.org_id as string,
-      reporter_department: state.department ?? null,
-      subject_employee_code,
-      subject_name,
-      category: state.report?.category ?? null,
-      description: text,
-    });
+    await sb()
+      .from("employee_incident_reports")
+      .insert({
+        org_id: emp.org_id as string,
+        reporter_department: state.department ?? null,
+        subject_employee_code,
+        subject_name,
+        category: state.report?.category ?? null,
+        description: text,
+      });
     state = { step: "menu", employee_id: emp.id as string, department: emp.department as string };
     await setSession(chatId, state, emp.org_id as string);
-    await tgSendMessage(chatId, "✅ Report submitted anonymously. HR will review it. Thank you for speaking up.");
+    await tgSendMessage(
+      chatId,
+      "✅ Report submitted anonymously. HR will review it. Thank you for speaking up.",
+    );
     return startMenu(chatId);
   }
 

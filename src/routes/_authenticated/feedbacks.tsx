@@ -9,11 +9,33 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Send, Trash2, MessageSquare, Users, BarChart3, AlertTriangle, Pencil } from "lucide-react";
+import {
+  Plus,
+  Send,
+  Trash2,
+  MessageSquare,
+  Users,
+  BarChart3,
+  AlertTriangle,
+  Pencil,
+} from "lucide-react";
 import {
   listFeedbackEmployees,
   upsertEmployeeDirectory,
@@ -60,15 +82,31 @@ function FeedbacksPage() {
         </div>
         <Tabs defaultValue="directory">
           <TabsList>
-            <TabsTrigger value="directory"><Users className="h-4 w-4 mr-1" /> Employee Directory</TabsTrigger>
-            <TabsTrigger value="surveys"><MessageSquare className="h-4 w-4 mr-1" /> Survey Creator</TabsTrigger>
-            <TabsTrigger value="analytics"><BarChart3 className="h-4 w-4 mr-1" /> Analytics</TabsTrigger>
-            <TabsTrigger value="reports"><AlertTriangle className="h-4 w-4 mr-1" /> Incident Reports</TabsTrigger>
+            <TabsTrigger value="directory">
+              <Users className="h-4 w-4 mr-1" /> Employee Directory
+            </TabsTrigger>
+            <TabsTrigger value="surveys">
+              <MessageSquare className="h-4 w-4 mr-1" /> Survey Creator
+            </TabsTrigger>
+            <TabsTrigger value="analytics">
+              <BarChart3 className="h-4 w-4 mr-1" /> Analytics
+            </TabsTrigger>
+            <TabsTrigger value="reports">
+              <AlertTriangle className="h-4 w-4 mr-1" /> Incident Reports
+            </TabsTrigger>
           </TabsList>
-          <TabsContent value="directory"><DirectoryTab /></TabsContent>
-          <TabsContent value="surveys"><SurveysTab /></TabsContent>
-          <TabsContent value="analytics"><AnalyticsTab /></TabsContent>
-          <TabsContent value="reports"><ReportsTab /></TabsContent>
+          <TabsContent value="directory">
+            <DirectoryTab />
+          </TabsContent>
+          <TabsContent value="surveys">
+            <SurveysTab />
+          </TabsContent>
+          <TabsContent value="analytics">
+            <AnalyticsTab />
+          </TabsContent>
+          <TabsContent value="reports">
+            <ReportsTab />
+          </TabsContent>
         </Tabs>
       </div>
     </AppShell>
@@ -89,12 +127,20 @@ function DirectoryTab() {
         qc.invalidateQueries({ queryKey: ["feedback-employees"] });
       })
       .subscribe();
-    return () => { supabase.removeChannel(ch); };
+    return () => {
+      supabase.removeChannel(ch);
+    };
   }, [qc]);
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
-  const [form, setForm] = useState({ full_name: "", department: "Engineering", employee_code: "", phone_number: "", position: "Staff" });
+  const [form, setForm] = useState({
+    full_name: "",
+    department: "Engineering",
+    employee_code: "",
+    phone_number: "",
+    position: "Staff",
+  });
 
   const save = useMutation({
     mutationFn: (payload: any) => upsertFn({ data: payload }),
@@ -108,7 +154,13 @@ function DirectoryTab() {
 
   function openNew() {
     setEditing(null);
-    setForm({ full_name: "", department: "Engineering", employee_code: "", phone_number: "", position: "Staff" });
+    setForm({
+      full_name: "",
+      department: "Engineering",
+      employee_code: "",
+      phone_number: "",
+      position: "Staff",
+    });
     setOpen(true);
   }
   function openEdit(emp: any) {
@@ -145,55 +197,99 @@ function DirectoryTab() {
           <tbody>
             {data.map((e: any) => (
               <tr key={e.id} className="border-t">
-                <td className="p-2 font-mono text-xs">{e.employee_code ?? <span className="text-muted-foreground">—</span>}</td>
+                <td className="p-2 font-mono text-xs">
+                  {e.employee_code ?? <span className="text-muted-foreground">—</span>}
+                </td>
                 <td className="p-2">{e.full_name}</td>
                 <td className="p-2 capitalize">{e.department}</td>
                 <td className="p-2">{e.position}</td>
                 <td className="p-2">{e.phone_number ?? "—"}</td>
                 <td className="p-2">
-                  {e.telegram_chat_id ? <Badge variant="secondary">Linked</Badge> : <Badge variant="outline">Not linked</Badge>}
+                  {e.telegram_chat_id ? (
+                    <Badge variant="secondary">Linked</Badge>
+                  ) : (
+                    <Badge variant="outline">Not linked</Badge>
+                  )}
                 </td>
                 <td className="p-2 text-right">
-                  <Button variant="ghost" size="sm" onClick={() => openEdit(e)}><Pencil className="h-3 w-3" /></Button>
+                  <Button variant="ghost" size="sm" onClick={() => openEdit(e)}>
+                    <Pencil className="h-3 w-3" />
+                  </Button>
                 </td>
               </tr>
             ))}
-            {data.length === 0 && <tr><td className="p-4 text-center text-muted-foreground" colSpan={7}>No employees yet.</td></tr>}
+            {data.length === 0 && (
+              <tr>
+                <td className="p-4 text-center text-muted-foreground" colSpan={7}>
+                  No employees yet.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>{editing ? "Edit Employee" : "Add Employee"}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>{editing ? "Edit Employee" : "Add Employee"}</DialogTitle>
+          </DialogHeader>
           <div className="space-y-3">
             <div>
               <Label>Employee ID</Label>
-              <Input value={form.employee_code} onChange={(e) => setForm({ ...form, employee_code: e.target.value })} placeholder="EMP-001" />
+              <Input
+                value={form.employee_code}
+                onChange={(e) => setForm({ ...form, employee_code: e.target.value })}
+                placeholder="EMP-001"
+              />
             </div>
             <div>
               <Label>Full Name</Label>
-              <Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+              <Input
+                value={form.full_name}
+                onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>Department</Label>
-                <Select value={form.department} onValueChange={(v) => setForm({ ...form, department: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{DEPARTMENTS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
+                <Select
+                  value={form.department}
+                  onValueChange={(v) => setForm({ ...form, department: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {DEPARTMENTS.map((d) => (
+                      <SelectItem key={d} value={d}>
+                        {d}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
                 </Select>
               </div>
               <div>
                 <Label>Position</Label>
-                <Input value={form.position} onChange={(e) => setForm({ ...form, position: e.target.value })} />
+                <Input
+                  value={form.position}
+                  onChange={(e) => setForm({ ...form, position: e.target.value })}
+                />
               </div>
             </div>
             <div>
               <Label>Phone Number</Label>
-              <Input value={form.phone_number} onChange={(e) => setForm({ ...form, phone_number: e.target.value })} placeholder="+95..." />
+              <Input
+                value={form.phone_number}
+                onChange={(e) => setForm({ ...form, phone_number: e.target.value })}
+                placeholder="+95..."
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button onClick={() => save.mutate({ id: editing?.id, ...form })} disabled={!form.full_name || !form.employee_code || save.isPending}>
+            <Button
+              onClick={() => save.mutate({ id: editing?.id, ...form })}
+              disabled={!form.full_name || !form.employee_code || save.isPending}
+            >
               Save
             </Button>
           </DialogFooter>
@@ -215,9 +311,9 @@ function SurveysTab() {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [questions, setQuestions] = useState<{ question_text: string; question_type: "rating" | "text" | "multiple_choice" }[]>([
-    { question_text: "How satisfied are you overall?", question_type: "rating" },
-  ]);
+  const [questions, setQuestions] = useState<
+    { question_text: string; question_type: "rating" | "text" | "multiple_choice" }[]
+  >([{ question_text: "How satisfied are you overall?", question_type: "rating" }]);
 
   const create = useMutation({
     mutationFn: () => createFn({ data: { title, description, questions } }),
@@ -225,7 +321,9 @@ function SurveysTab() {
       toast.success("Survey created");
       qc.invalidateQueries({ queryKey: ["surveys"] });
       setOpen(false);
-      setTitle(""); setDescription(""); setQuestions([{ question_text: "", question_type: "rating" }]);
+      setTitle("");
+      setDescription("");
+      setQuestions([{ question_text: "", question_type: "rating" }]);
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -246,7 +344,10 @@ function SurveysTab() {
 
   const del = useMutation({
     mutationFn: (id: string) => delFn({ data: { id } }),
-    onSuccess: () => { toast.success("Deleted"); qc.invalidateQueries({ queryKey: ["surveys"] }); },
+    onSuccess: () => {
+      toast.success("Deleted");
+      qc.invalidateQueries({ queryKey: ["surveys"] });
+    },
   });
 
   return (
@@ -254,12 +355,24 @@ function SurveysTab() {
       <div className="flex justify-between items-center">
         <div className="text-sm text-muted-foreground">{data.length} surveys</div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-1" /> New Survey</Button></DialogTrigger>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="h-4 w-4 mr-1" /> New Survey
+            </Button>
+          </DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-            <DialogHeader><DialogTitle>Create Survey</DialogTitle></DialogHeader>
+            <DialogHeader>
+              <DialogTitle>Create Survey</DialogTitle>
+            </DialogHeader>
             <div className="space-y-3">
-              <div><Label>Title</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} /></div>
-              <div><Label>Description</Label><Textarea value={description} onChange={(e) => setDescription(e.target.value)} /></div>
+              <div>
+                <Label>Title</Label>
+                <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+              </div>
+              <div>
+                <Label>Description</Label>
+                <Textarea value={description} onChange={(e) => setDescription(e.target.value)} />
+              </div>
               <div className="space-y-2">
                 <Label>Questions</Label>
                 {questions.map((q, i) => (
@@ -269,28 +382,44 @@ function SurveysTab() {
                         placeholder={`Question ${i + 1}`}
                         value={q.question_text}
                         onChange={(e) => {
-                          const next = [...questions]; next[i] = { ...q, question_text: e.target.value }; setQuestions(next);
+                          const next = [...questions];
+                          next[i] = { ...q, question_text: e.target.value };
+                          setQuestions(next);
                         }}
                       />
                       <Select
                         value={q.question_type}
                         onValueChange={(v: any) => {
-                          const next = [...questions]; next[i] = { ...q, question_type: v }; setQuestions(next);
+                          const next = [...questions];
+                          next[i] = { ...q, question_type: v };
+                          setQuestions(next);
                         }}
                       >
-                        <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+                        <SelectTrigger className="w-48">
+                          <SelectValue />
+                        </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="rating">Rating (1-5)</SelectItem>
                           <SelectItem value="text">Text Feedback</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
-                    <Button variant="ghost" size="sm" onClick={() => setQuestions(questions.filter((_, j) => j !== i))}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setQuestions(questions.filter((_, j) => j !== i))}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 ))}
-                <Button variant="outline" size="sm" onClick={() => setQuestions([...questions, { question_text: "", question_type: "rating" }])}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setQuestions([...questions, { question_text: "", question_type: "rating" }])
+                  }
+                >
                   <Plus className="h-4 w-4 mr-1" /> Add Question
                 </Button>
               </div>
@@ -312,14 +441,33 @@ function SurveysTab() {
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <div className="font-medium">{s.title}</div>
-                <Badge variant={s.status === "active" ? "default" : s.status === "completed" ? "secondary" : "outline"}>{s.status}</Badge>
+                <Badge
+                  variant={
+                    s.status === "active"
+                      ? "default"
+                      : s.status === "completed"
+                        ? "secondary"
+                        : "outline"
+                  }
+                >
+                  {s.status}
+                </Badge>
               </div>
-              {s.description && <div className="text-sm text-muted-foreground">{s.description}</div>}
-              <div className="text-xs text-muted-foreground mt-1">{s.survey_questions?.length ?? 0} questions</div>
+              {s.description && (
+                <div className="text-sm text-muted-foreground">{s.description}</div>
+              )}
+              <div className="text-xs text-muted-foreground mt-1">
+                {s.survey_questions?.length ?? 0} questions
+              </div>
             </div>
             <div className="flex gap-2">
-              <Select value={s.status} onValueChange={(v: any) => setStatus.mutate({ id: s.id, status: v })}>
-                <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+              <Select
+                value={s.status}
+                onValueChange={(v: any) => setStatus.mutate({ id: s.id, status: v })}
+              >
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="draft">Draft</SelectItem>
                   <SelectItem value="active">Active</SelectItem>
@@ -329,11 +477,15 @@ function SurveysTab() {
               <Button size="sm" onClick={() => send.mutate(s.id)} disabled={send.isPending}>
                 <Send className="h-4 w-4 mr-1" /> Send to Telegram
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => del.mutate(s.id)}><Trash2 className="h-4 w-4" /></Button>
+              <Button size="sm" variant="ghost" onClick={() => del.mutate(s.id)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
             </div>
           </div>
         ))}
-        {data.length === 0 && <div className="text-sm text-muted-foreground text-center py-8">No surveys yet.</div>}
+        {data.length === 0 && (
+          <div className="text-sm text-muted-foreground text-center py-8">No surveys yet.</div>
+        )}
       </div>
     </div>
   );
@@ -343,7 +495,10 @@ function SurveysTab() {
 function AnalyticsTab() {
   const listSurveysFn = useServerFn(listSurveys);
   const respFn = useServerFn(listResponses);
-  const { data: surveys = [] } = useQuery({ queryKey: ["surveys"], queryFn: () => listSurveysFn() });
+  const { data: surveys = [] } = useQuery({
+    queryKey: ["surveys"],
+    queryFn: () => listSurveysFn(),
+  });
   const [surveyId, setSurveyId] = useState<string>("");
   const { data: responses = [] } = useQuery({
     queryKey: ["responses", surveyId],
@@ -351,7 +506,9 @@ function AnalyticsTab() {
   });
 
   const ratings = responses.filter((r: any) => r.rating_value != null);
-  const avg = ratings.length ? ratings.reduce((a: number, r: any) => a + r.rating_value, 0) / ratings.length : 0;
+  const avg = ratings.length
+    ? ratings.reduce((a: number, r: any) => a + r.rating_value, 0) / ratings.length
+    : 0;
   const satisfactionPct = ratings.length ? Math.round((avg / 5) * 100) : 0;
 
   const byDept = useMemo(() => {
@@ -362,12 +519,17 @@ function AnalyticsTab() {
       map[d].total += 1;
       map[d].sum += r.rating_value ?? 0;
     }
-    return Object.entries(map).map(([dept, v]) => ({ dept, avg: +(v.sum / v.total).toFixed(2), count: v.total }));
+    return Object.entries(map).map(([dept, v]) => ({
+      dept,
+      avg: +(v.sum / v.total).toFixed(2),
+      count: v.total,
+    }));
   }, [ratings]);
 
   const distribution = useMemo(() => {
     const m: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-    for (const r of ratings) if (r.rating_value != null) m[r.rating_value] = (m[r.rating_value] ?? 0) + 1;
+    for (const r of ratings)
+      if (r.rating_value != null) m[r.rating_value] = (m[r.rating_value] ?? 0) + 1;
     return [1, 2, 3, 4, 5].map((n) => ({ rating: `${n}★`, count: m[n] }));
   }, [ratings]);
 
@@ -378,17 +540,30 @@ function AnalyticsTab() {
       <div className="flex gap-3 items-end">
         <div>
           <Label>Survey</Label>
-          <Select value={surveyId || "all"} onValueChange={(v) => setSurveyId(v === "all" ? "" : v)}>
-            <SelectTrigger className="w-72"><SelectValue /></SelectTrigger>
+          <Select
+            value={surveyId || "all"}
+            onValueChange={(v) => setSurveyId(v === "all" ? "" : v)}
+          >
+            <SelectTrigger className="w-72">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Surveys</SelectItem>
-              {surveys.map((s: any) => <SelectItem key={s.id} value={s.id}>{s.title}</SelectItem>)}
+              {surveys.map((s: any) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.title}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
       </div>
       <div className="grid md:grid-cols-3 gap-3">
-        <StatCard label="Satisfaction" value={`${satisfactionPct}%`} sub={`avg ${avg.toFixed(2)}/5`} />
+        <StatCard
+          label="Satisfaction"
+          value={`${satisfactionPct}%`}
+          sub={`avg ${avg.toFixed(2)}/5`}
+        />
         <StatCard label="Total Responses" value={responses.length} />
         <StatCard label="Rating Responses" value={ratings.length} />
       </div>
@@ -398,9 +573,14 @@ function AnalyticsTab() {
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={distribution}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="rating" /><YAxis allowDecimals={false} />
+              <XAxis dataKey="rating" />
+              <YAxis allowDecimals={false} />
               <RTooltip />
-              <Bar dataKey="count">{distribution.map((_, i) => <Cell key={i} fill={COLORS[i]} />)}</Bar>
+              <Bar dataKey="count">
+                {distribution.map((_, i) => (
+                  <Cell key={i} fill={COLORS[i]} />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -409,7 +589,8 @@ function AnalyticsTab() {
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={byDept}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="dept" /><YAxis domain={[0, 5]} />
+              <XAxis dataKey="dept" />
+              <YAxis domain={[0, 5]} />
               <RTooltip />
               <Bar dataKey="avg" fill="#3b82f6" />
             </BarChart>
@@ -420,9 +601,12 @@ function AnalyticsTab() {
           <ResponsiveContainer width="100%" height={240}>
             <PieChart>
               <Pie data={byDept} dataKey="count" nameKey="dept" outerRadius={90} label>
-                {byDept.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                {byDept.map((_, i) => (
+                  <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                ))}
               </Pie>
-              <Legend /><RTooltip />
+              <Legend />
+              <RTooltip />
             </PieChart>
           </ResponsiveContainer>
         </div>
@@ -430,12 +614,17 @@ function AnalyticsTab() {
       <div className="border rounded-lg p-4">
         <h3 className="text-sm font-medium mb-2">Recent Text Comments</h3>
         <div className="space-y-2">
-          {responses.filter((r: any) => r.text_comment).slice(0, 20).map((r: any) => (
-            <div key={r.id} className="text-sm border-l-2 border-primary pl-3">
-              <div className="text-muted-foreground text-xs">{r.department ?? "unknown"} · {new Date(r.submitted_at).toLocaleString()}</div>
-              <div>{r.text_comment}</div>
-            </div>
-          ))}
+          {responses
+            .filter((r: any) => r.text_comment)
+            .slice(0, 20)
+            .map((r: any) => (
+              <div key={r.id} className="text-sm border-l-2 border-primary pl-3">
+                <div className="text-muted-foreground text-xs">
+                  {r.department ?? "unknown"} · {new Date(r.submitted_at).toLocaleString()}
+                </div>
+                <div>{r.text_comment}</div>
+              </div>
+            ))}
           {responses.filter((r: any) => r.text_comment).length === 0 && (
             <div className="text-sm text-muted-foreground">No text comments yet.</div>
           )}
@@ -467,7 +656,9 @@ function ReportsTab() {
   });
   return (
     <div className="space-y-3">
-      <div className="text-sm text-muted-foreground">{data.length} reports · submitted anonymously via Telegram</div>
+      <div className="text-sm text-muted-foreground">
+        {data.length} reports · submitted anonymously via Telegram
+      </div>
       <div className="grid gap-3">
         {data.map((r: any) => (
           <div key={r.id} className="border rounded-lg p-3 space-y-2">
@@ -475,12 +666,19 @@ function ReportsTab() {
               <Badge variant="destructive">{r.category ?? "Report"}</Badge>
               <Badge variant="outline">From: {r.reporter_department ?? "—"}</Badge>
               {r.subject_name && <Badge variant="secondary">Re: {r.subject_name}</Badge>}
-              <span className="text-xs text-muted-foreground ml-auto">{new Date(r.created_at).toLocaleString()}</span>
+              <span className="text-xs text-muted-foreground ml-auto">
+                {new Date(r.created_at).toLocaleString()}
+              </span>
             </div>
             <div className="text-sm whitespace-pre-wrap">{r.description}</div>
             <div className="flex gap-2">
-              <Select value={r.status} onValueChange={(v: any) => upd.mutate({ id: r.id, status: v })}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <Select
+                value={r.status}
+                onValueChange={(v: any) => upd.mutate({ id: r.id, status: v })}
+              >
+                <SelectTrigger className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="new">New</SelectItem>
                   <SelectItem value="reviewing">Reviewing</SelectItem>
@@ -491,7 +689,9 @@ function ReportsTab() {
             </div>
           </div>
         ))}
-        {data.length === 0 && <div className="text-sm text-muted-foreground text-center py-8">No incident reports.</div>}
+        {data.length === 0 && (
+          <div className="text-sm text-muted-foreground text-center py-8">No incident reports.</div>
+        )}
       </div>
     </div>
   );

@@ -12,8 +12,8 @@ export const Route = createFileRoute("/auth")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Sign in · Mandai" },
-      { name: "description", content: "Sign in to your Mandai workspace." },
+      { title: "Sign in · App" },
+      { name: "description", content: "Sign in to your App workspace." },
     ],
   }),
   component: AuthPage,
@@ -101,16 +101,20 @@ function AuthPage() {
       <div className="relative hidden overflow-hidden border-r border-border bg-card md:block">
         <div className="absolute inset-0 grid-bg opacity-30" />
         <div className="relative flex h-full flex-col justify-between p-10">
-          <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+          >
             <ArrowLeft className="h-4 w-4" /> Back to home
           </Link>
           <div className="max-w-md">
-            <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary">Mandai</div>
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary">App</div>
             <h1 className="mt-4 font-display text-4xl font-semibold leading-tight tracking-tight">
               AI Operations Layer for Enterprise HR.
             </h1>
             <p className="mt-3 text-sm text-muted-foreground">
-              Recruitment, operations, delivery and MMK payroll — unified in one real-time workspace.
+              Recruitment, operations, delivery and MMK payroll — unified in one real-time
+              workspace.
             </p>
           </div>
           <div className="text-xs font-mono text-muted-foreground">v0.1 · Live workspace</div>
@@ -120,11 +124,14 @@ function AuthPage() {
       {/* form */}
       <div className="flex items-center justify-center bg-background p-6 md:p-10">
         <div className="w-full max-w-sm">
-          <Link to="/" className="mb-6 inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground md:hidden">
+          <Link
+            to="/"
+            className="mb-6 inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground md:hidden"
+          >
             <ArrowLeft className="h-3 w-3" /> Back
           </Link>
           <h2 className="font-display text-2xl font-semibold tracking-tight">Welcome back</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Sign in to your Mandai workspace.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Sign in to your App workspace.</p>
 
           <form onSubmit={handleSignIn} className="mt-6 space-y-4">
             <div className="space-y-1.5">
@@ -133,7 +140,13 @@ function AuthPage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="si-password">Password</Label>
-              <Input id="si-password" name="password" type="password" autoComplete="current-password" required />
+              <Input
+                id="si-password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+              />
             </div>
             <div className="flex justify-end">
               <button

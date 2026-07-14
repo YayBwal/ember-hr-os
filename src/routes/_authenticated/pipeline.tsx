@@ -17,17 +17,46 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
-import { Loader2, Plus, Upload, FileText, Sparkles, X, ArrowRight, Trash2, Brain, GitCompare, PauseCircle, Undo2, Send, Eye, MessageCircle } from "lucide-react";
-import { parseCv, scoreManual, analyzeCandidate, compareCandidates, type DeepAnalysis, type ComparisonResult } from "@/lib/pipeline.functions";
+import {
+  Loader2,
+  Plus,
+  Upload,
+  FileText,
+  Sparkles,
+  X,
+  ArrowRight,
+  Trash2,
+  Brain,
+  GitCompare,
+  PauseCircle,
+  Undo2,
+  Send,
+  Eye,
+  MessageCircle,
+} from "lucide-react";
+import {
+  parseCv,
+  scoreManual,
+  analyzeCandidate,
+  compareCandidates,
+  type DeepAnalysis,
+  type ComparisonResult,
+} from "@/lib/pipeline.functions";
 import { getCvSignedUrl } from "@/lib/cv-intake.functions";
 import { notifyCandidate } from "@/lib/candidate-notify.functions";
 import { approveCandidate } from "@/lib/operations.functions";
 import { ROLE_PRESETS } from "@/lib/roles";
 
 export const Route = createFileRoute("/_authenticated/pipeline")({
-  head: () => ({ meta: [{ title: "Pipeline · Mandai" }] }),
+  head: () => ({ meta: [{ title: "Pipeline · App" }] }),
   validateSearch: (s: Record<string, unknown>) => ({
     q: typeof s.q === "string" ? s.q : undefined,
     stage: typeof s.stage === "string" ? (s.stage as Stage) : undefined,
@@ -46,7 +75,6 @@ const STAGE_LABELS: Record<Stage, string> = {
   hired: "Hired",
   rejected: "Rejected",
 };
-
 
 type Candidate = {
   id: string;
@@ -89,10 +117,8 @@ function PipelinePage() {
   useEffect(() => {
     const channel = supabase
       .channel("candidates-realtime")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "candidates" },
-        () => qc.invalidateQueries({ queryKey: ["candidates"] }),
+      .on("postgres_changes", { event: "*", schema: "public", table: "candidates" }, () =>
+        qc.invalidateQueries({ queryKey: ["candidates"] }),
       )
       .subscribe();
     return () => {
@@ -105,7 +131,9 @@ function PipelinePage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("candidates")
-        .select("id, full_name, email, role_applied, status, ai_match_score, notes, skills, next_action, trainee_salary_mmk, hold_reason, held_at, source, cv_storage_path, telegram_chat_id")
+        .select(
+          "id, full_name, email, role_applied, status, ai_match_score, notes, skills, next_action, trainee_salary_mmk, hold_reason, held_at, source, cv_storage_path, telegram_chat_id",
+        )
         .order("ai_match_score", { ascending: false });
       if (error) throw error;
       return (data ?? []) as Candidate[];
@@ -117,7 +145,11 @@ function PipelinePage() {
     queryFn: async () => {
       const orgId = (await supabase.rpc("current_org_id")).data as string | null;
       if (!orgId) return { default_trainee_salary_mmk: 500000 };
-      const { data } = await supabase.from("organizations").select("default_trainee_salary_mmk").eq("id", orgId).maybeSingle();
+      const { data } = await supabase
+        .from("organizations")
+        .select("default_trainee_salary_mmk")
+        .eq("id", orgId)
+        .maybeSingle();
       return { default_trainee_salary_mmk: Number(data?.default_trainee_salary_mmk ?? 500000) };
     },
   });
@@ -126,7 +158,14 @@ function PipelinePage() {
   const all = candidates ?? [];
 
   const counts = useMemo(() => {
-    const c: Record<Stage, number> = { screening: 0, interview: 0, hold: 0, trainee: 0, hired: 0, rejected: 0 };
+    const c: Record<Stage, number> = {
+      screening: 0,
+      interview: 0,
+      hold: 0,
+      trainee: 0,
+      hired: 0,
+      rejected: 0,
+    };
     for (const x of all) c[x.status] = (c[x.status] ?? 0) + 1;
     return c;
   }, [all]);
@@ -152,7 +191,10 @@ function PipelinePage() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageRows = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
-  useEffect(() => { setPage(0); setSelected(new Set()); }, [activeStage, q, minScore, roleFilter]);
+  useEffect(() => {
+    setPage(0);
+    setSelected(new Set());
+  }, [activeStage, q, minScore, roleFilter]);
 
   const update = useMutation({
     mutationFn: async ({ ids, status }: { ids: string[]; status: Stage }) => {
@@ -180,7 +222,12 @@ function PipelinePage() {
   }
 
   function reject(ids: string[]) {
-    if (!confirm(`Permanently delete ${ids.length} candidate${ids.length === 1 ? "" : "s"}? This cannot be undone.`)) return;
+    if (
+      !confirm(
+        `Permanently delete ${ids.length} candidate${ids.length === 1 ? "" : "s"}? This cannot be undone.`,
+      )
+    )
+      return;
     update.mutate({ ids, status: "rejected" });
   }
 
@@ -228,7 +275,9 @@ function PipelinePage() {
       <div className="px-4 py-6 md:px-8">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary">Pipeline</div>
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary">
+              Pipeline
+            </div>
             <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">Candidates</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Screening → Interview → Hired. Telegram applications land here automatically.
@@ -249,18 +298,14 @@ function PipelinePage() {
                 key={s}
                 onClick={() => setStage(s)}
                 className={`relative px-4 py-2.5 text-sm font-medium transition-colors ${
-                  active
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
+                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {STAGE_LABELS[s]}
                 <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[10px] font-mono">
                   {counts[s]}
                 </span>
-                {active && (
-                  <span className="absolute inset-x-0 -bottom-px h-0.5 bg-primary" />
-                )}
+                {active && <span className="absolute inset-x-0 -bottom-px h-0.5 bg-primary" />}
               </button>
             );
           })}
@@ -272,16 +317,25 @@ function PipelinePage() {
             value={searchInput}
             onChange={(e) => {
               setSearchInput(e.target.value);
-              navigate({ search: (prev: any) => ({ ...prev, q: e.target.value || undefined }), replace: true });
+              navigate({
+                search: (prev: any) => ({ ...prev, q: e.target.value || undefined }),
+                replace: true,
+              });
             }}
             placeholder="Search name, email, or skill…"
             className="max-w-xs"
           />
           <Select value={roleFilter} onValueChange={setRoleFilter}>
-            <SelectTrigger className="w-[180px]"><SelectValue placeholder="All roles" /></SelectTrigger>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="All roles" />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All roles</SelectItem>
-              {roles.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+              {roles.map((r) => (
+                <SelectItem key={r} value={r}>
+                  {r}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <div className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5">
@@ -339,7 +393,9 @@ function PipelinePage() {
                   <GitCompare className="h-3.5 w-3.5" /> Compare ({selected.size})
                 </Button>
               )}
-              {(activeStage === "interview" || activeStage === "trainee" || activeStage === "screening") && (
+              {(activeStage === "interview" ||
+                activeStage === "trainee" ||
+                activeStage === "screening") && (
                 <Button
                   size="sm"
                   variant="outline"
@@ -410,7 +466,10 @@ function PipelinePage() {
             )
           ) : (
             pageRows.map((c) => (
-              <div key={c.id} className="grid grid-cols-12 items-center gap-2 border-b border-border px-4 py-3 last:border-0 hover:bg-muted/20">
+              <div
+                key={c.id}
+                className="grid grid-cols-12 items-center gap-2 border-b border-border px-4 py-3 last:border-0 hover:bg-muted/20"
+              >
                 <div className="col-span-1">
                   <input
                     type="checkbox"
@@ -440,12 +499,17 @@ function PipelinePage() {
                   {c.skills && c.skills.length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-1">
                       {c.skills.slice(0, 3).map((s) => (
-                        <span key={s} className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
+                        <span
+                          key={s}
+                          className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground"
+                        >
                           {s}
                         </span>
                       ))}
                       {c.skills.length > 3 && (
-                        <span className="text-[10px] font-mono text-muted-foreground">+{c.skills.length - 3}</span>
+                        <span className="text-[10px] font-mono text-muted-foreground">
+                          +{c.skills.length - 3}
+                        </span>
                       )}
                     </div>
                   )}
@@ -454,13 +518,20 @@ function PipelinePage() {
                 <div className="col-span-2">
                   <MatchBar score={Number(c.ai_match_score)} />
                 </div>
-                <div className="col-span-2 text-xs text-muted-foreground truncate" title={c.status === "hold" ? (c.hold_reason ?? "") : (c.next_action ?? "")}>
+                <div
+                  className="col-span-2 text-xs text-muted-foreground truncate"
+                  title={c.status === "hold" ? (c.hold_reason ?? "") : (c.next_action ?? "")}
+                >
                   {c.status === "hold" ? (
                     <span>
                       <span className="text-amber-600">⏸ {c.hold_reason ?? "On hold"}</span>
-                      {c.held_at && <span className="ml-1 text-[10px]">· {daysAgo(c.held_at)}d</span>}
+                      {c.held_at && (
+                        <span className="ml-1 text-[10px]">· {daysAgo(c.held_at)}d</span>
+                      )}
                     </span>
-                  ) : (c.next_action ?? "—")}
+                  ) : (
+                    (c.next_action ?? "—")
+                  )}
                 </div>
                 <div className="col-span-2 flex items-center justify-end gap-1">
                   <button
@@ -520,7 +591,9 @@ function PipelinePage() {
                       ↺ Recall
                     </button>
                   )}
-                  {(c.status === "screening" || c.status === "interview" || c.status === "trainee") && (
+                  {(c.status === "screening" ||
+                    c.status === "interview" ||
+                    c.status === "trainee") && (
                     <button
                       onClick={() => setHolding([c])}
                       className="rounded-md border border-border bg-background p-1.5 text-muted-foreground hover:border-amber-500/40 hover:text-amber-600"
@@ -544,10 +617,26 @@ function PipelinePage() {
           )}
           {pageCount > 1 && (
             <div className="flex items-center justify-between px-4 py-2.5 text-xs text-muted-foreground">
-              <div>Page {page + 1} of {pageCount}</div>
+              <div>
+                Page {page + 1} of {pageCount}
+              </div>
               <div className="flex gap-2">
-                <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Prev</Button>
-                <Button size="sm" variant="outline" disabled={page >= pageCount - 1} onClick={() => setPage((p) => p + 1)}>Next</Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={page === 0}
+                  onClick={() => setPage((p) => p - 1)}
+                >
+                  Prev
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={page >= pageCount - 1}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Next
+                </Button>
               </div>
             </div>
           )}
@@ -555,7 +644,11 @@ function PipelinePage() {
       </div>
 
       <AddCandidateDialog open={open} onOpenChange={setOpen} />
-      <ApproveDialog candidate={approving} defaultBase={approving?.trainee_salary_mmk ?? defaultTraineeSalary} onClose={() => setApproving(null)} />
+      <ApproveDialog
+        candidate={approving}
+        defaultBase={approving?.trainee_salary_mmk ?? defaultTraineeSalary}
+        onClose={() => setApproving(null)}
+      />
       <AnalyzeDialog candidate={analyzeId} onClose={() => setAnalyzeId(null)} />
       <CompareDialog
         open={compareOpen}
@@ -580,7 +673,10 @@ function daysAgo(iso: string) {
 }
 
 function HoldDialog({
-  candidates, onClose, onConfirm, pending,
+  candidates,
+  onClose,
+  onConfirm,
+  pending,
 }: {
   candidates: Candidate[] | null;
   onClose: () => void;
@@ -595,7 +691,8 @@ function HoldDialog({
         <DialogHeader>
           <DialogTitle>Place on hold</DialogTitle>
           <DialogDescription>
-            Park {candidates?.length ?? 0} candidate{(candidates?.length ?? 0) === 1 ? "" : "s"} in the talent pool. Recall them later when a new opening matches.
+            Park {candidates?.length ?? 0} candidate{(candidates?.length ?? 0) === 1 ? "" : "s"} in
+            the talent pool. Recall them later when a new opening matches.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
@@ -614,7 +711,9 @@ function HoldDialog({
           )}
         </div>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose} disabled={pending}>Cancel</Button>
+          <Button variant="ghost" onClick={onClose} disabled={pending}>
+            Cancel
+          </Button>
           <Button onClick={() => onConfirm(reason.trim() || "On hold")} disabled={pending}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Place on hold"}
           </Button>
@@ -678,18 +777,30 @@ function AddCandidateDialog({
   const [notes, setNotes] = useState("");
 
   function reset() {
-    setFullName(""); setEmail(""); setSkillsText(""); setNotes("");
-    setCustomRole(""); setRole(ROLE_PRESETS[0]);
-    setBusy(false); setDragOver(false); setProgress(null);
+    setFullName("");
+    setEmail("");
+    setSkillsText("");
+    setNotes("");
+    setCustomRole("");
+    setRole(ROLE_PRESETS[0]);
+    setBusy(false);
+    setDragOver(false);
+    setProgress(null);
   }
 
   const handleFiles = useCallback(
     async (files: FileList | File[]) => {
-      if (!finalRole) { toast.error("Pick a role first"); return; }
+      if (!finalRole) {
+        toast.error("Pick a role first");
+        return;
+      }
       const arr = Array.from(files).filter((f) =>
         ["application/pdf", "text/plain"].includes(f.type),
       );
-      if (arr.length === 0) { toast.error("Drop a PDF or TXT file (convert DOCX to PDF first)"); return; }
+      if (arr.length === 0) {
+        toast.error("Drop a PDF or TXT file (convert DOCX to PDF first)");
+        return;
+      }
 
       setBusy(true);
       setProgress({ done: 0, total: arr.length });
@@ -747,7 +858,10 @@ function AddCandidateDialog({
     setBusy(true);
     try {
       const orgId = await getOrgId();
-      const skills = skillsText.split(",").map((s) => s.trim()).filter(Boolean);
+      const skills = skillsText
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
       let ai_match_score = 50;
       let next_action = "Schedule initial screening";
       try {
@@ -783,7 +897,13 @@ function AddCandidateDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) reset(); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(v) => {
+        onOpenChange(v);
+        if (!v) reset();
+      }}
+    >
       <DialogContent className="sm:max-w-[560px]">
         <DialogHeader>
           <DialogTitle>Add candidates</DialogTitle>
@@ -793,30 +913,50 @@ function AddCandidateDialog({
         </DialogHeader>
 
         <div className="space-y-2">
-          <Label className="text-xs font-mono uppercase tracking-[0.18em] text-muted-foreground">Role (applied to all)</Label>
+          <Label className="text-xs font-mono uppercase tracking-[0.18em] text-muted-foreground">
+            Role (applied to all)
+          </Label>
           <div className="flex gap-2">
             <Select value={role} onValueChange={setRole}>
-              <SelectTrigger className="flex-1"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="flex-1">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
-                {ROLE_PRESETS.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                {ROLE_PRESETS.map((r) => (
+                  <SelectItem key={r} value={r}>
+                    {r}
+                  </SelectItem>
+                ))}
                 <SelectItem value="__custom__">Custom…</SelectItem>
               </SelectContent>
             </Select>
             {role === "__custom__" && (
-              <Input placeholder="Role title" value={customRole} onChange={(e) => setCustomRole(e.target.value)} className="flex-1" />
+              <Input
+                placeholder="Role title"
+                value={customRole}
+                onChange={(e) => setCustomRole(e.target.value)}
+                className="flex-1"
+              />
             )}
           </div>
         </div>
 
         <Tabs value={tab} onValueChange={(v) => setTab(v as any)} className="mt-2">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="upload" className="gap-2"><Upload className="h-3.5 w-3.5" /> Upload CVs</TabsTrigger>
-            <TabsTrigger value="manual" className="gap-2"><FileText className="h-3.5 w-3.5" /> Manual</TabsTrigger>
+            <TabsTrigger value="upload" className="gap-2">
+              <Upload className="h-3.5 w-3.5" /> Upload CVs
+            </TabsTrigger>
+            <TabsTrigger value="manual" className="gap-2">
+              <FileText className="h-3.5 w-3.5" /> Manual
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="upload" className="mt-4">
             <div
-              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+              }}
               onDragLeave={() => setDragOver(false)}
               onDrop={(e) => {
                 e.preventDefault();
@@ -825,7 +965,9 @@ function AddCandidateDialog({
               }}
               onClick={() => !busy && fileRef.current?.click()}
               className={`flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-8 cursor-pointer transition-colors ${
-                dragOver ? "border-primary bg-primary/5" : "border-border hover:border-primary/40 hover:bg-muted/30"
+                dragOver
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary/40 hover:bg-muted/30"
               } ${busy ? "pointer-events-none opacity-60" : ""}`}
             >
               <input
@@ -840,9 +982,13 @@ function AddCandidateDialog({
                 <>
                   <Loader2 className="h-6 w-6 animate-spin text-primary" />
                   <div className="text-sm font-medium">
-                    {progress ? `Processing ${progress.done} of ${progress.total}…` : "AI is reading the CV…"}
+                    {progress
+                      ? `Processing ${progress.done} of ${progress.total}…`
+                      : "AI is reading the CV…"}
                   </div>
-                  <div className="text-xs text-muted-foreground">Extracting details, scoring match, suggesting next step.</div>
+                  <div className="text-xs text-muted-foreground">
+                    Extracting details, scoring match, suggesting next step.
+                  </div>
                 </>
               ) : (
                 <>
@@ -850,7 +996,9 @@ function AddCandidateDialog({
                     <Upload className="h-5 w-5 text-primary" />
                   </div>
                   <div className="text-sm font-medium">Drop CVs here or click to browse</div>
-                  <div className="text-xs text-muted-foreground">PDF or TXT · up to 8MB each · batch upload</div>
+                  <div className="text-xs text-muted-foreground">
+                    PDF or TXT · up to 8MB each · batch upload
+                  </div>
                 </>
               )}
             </div>
@@ -859,30 +1007,66 @@ function AddCandidateDialog({
           <TabsContent value="manual" className="mt-4 space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="fn" className="text-xs">Full name</Label>
-                <Input id="fn" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jane Doe" />
+                <Label htmlFor="fn" className="text-xs">
+                  Full name
+                </Label>
+                <Input
+                  id="fn"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Jane Doe"
+                />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="em" className="text-xs">Email</Label>
-                <Input id="em" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="jane@example.com" />
+                <Label htmlFor="em" className="text-xs">
+                  Email
+                </Label>
+                <Input
+                  id="em"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="jane@example.com"
+                />
               </div>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="sk" className="text-xs">Skills (comma-separated)</Label>
-              <Input id="sk" value={skillsText} onChange={(e) => setSkillsText(e.target.value)} placeholder="React, TypeScript, Postgres" />
+              <Label htmlFor="sk" className="text-xs">
+                Skills (comma-separated)
+              </Label>
+              <Input
+                id="sk"
+                value={skillsText}
+                onChange={(e) => setSkillsText(e.target.value)}
+                placeholder="React, TypeScript, Postgres"
+              />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="nt" className="text-xs">Notes</Label>
-              <Textarea id="nt" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything HR should remember…" />
+              <Label htmlFor="nt" className="text-xs">
+                Notes
+              </Label>
+              <Textarea
+                id="nt"
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Anything HR should remember…"
+              />
             </div>
           </TabsContent>
         </Tabs>
 
         {tab === "manual" && (
           <DialogFooter>
-            <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
+            <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
+              Cancel
+            </Button>
             <Button onClick={submitManual} disabled={busy} className="gap-2">
-              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+              {busy ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" />
+              )}
               Add & score
             </Button>
           </DialogFooter>
@@ -944,10 +1128,20 @@ function MatchBar({ score }: { score: number }) {
   );
 }
 
-function ApproveDialog({ candidate, defaultBase, onClose }: { candidate: Candidate | null; defaultBase?: number; onClose: () => void }) {
+function ApproveDialog({
+  candidate,
+  defaultBase,
+  onClose,
+}: {
+  candidate: Candidate | null;
+  defaultBase?: number;
+  onClose: () => void;
+}) {
   const qc = useQueryClient();
   const approve = useServerFn(approveCandidate);
-  const [department, setDepartment] = useState<"HR" | "Operations" | "Finance" | "Admin" | "Engineering">("Engineering");
+  const [department, setDepartment] = useState<
+    "HR" | "Operations" | "Finance" | "Admin" | "Engineering"
+  >("Engineering");
   const [position, setPosition] = useState("");
   const [base, setBase] = useState<string>("1500000");
   useEffect(() => {
@@ -984,17 +1178,25 @@ function ApproveDialog({ candidate, defaultBase, onClose }: { candidate: Candida
           <div>
             <Label>Department</Label>
             <Select value={department} onValueChange={(v) => setDepartment(v as typeof department)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {(["HR", "Operations", "Finance", "Admin", "Engineering"] as const).map((d) => (
-                  <SelectItem key={d} value={d}>{d}</SelectItem>
+                  <SelectItem key={d} value={d}>
+                    {d}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div>
             <Label>Position</Label>
-            <Input value={position} onChange={(e) => setPosition(e.target.value)} placeholder={candidate?.role_applied} />
+            <Input
+              value={position}
+              onChange={(e) => setPosition(e.target.value)}
+              placeholder={candidate?.role_applied}
+            />
           </div>
           <div>
             <Label>Monthly base (MMK)</Label>
@@ -1011,13 +1213,22 @@ function ApproveDialog({ candidate, defaultBase, onClose }: { candidate: Candida
   );
 }
 
-function AnalyzeDialog({ candidate, onClose }: { candidate: Candidate | null; onClose: () => void }) {
+function AnalyzeDialog({
+  candidate,
+  onClose,
+}: {
+  candidate: Candidate | null;
+  onClose: () => void;
+}) {
   const analyze = useServerFn(analyzeCandidate);
   const [busy, setBusy] = useState(false);
   const [data, setData] = useState<DeepAnalysis | null>(null);
 
   useEffect(() => {
-    if (!candidate) { setData(null); return; }
+    if (!candidate) {
+      setData(null);
+      return;
+    }
     setBusy(true);
     setData(null);
     analyze({ data: { candidate_id: candidate.id } })
@@ -1027,7 +1238,12 @@ function AnalyzeDialog({ candidate, onClose }: { candidate: Candidate | null; on
   }, [candidate, analyze]);
 
   return (
-    <Dialog open={!!candidate} onOpenChange={(o) => { if (!o) onClose(); }}>
+    <Dialog
+      open={!!candidate}
+      onOpenChange={(o) => {
+        if (!o) onClose();
+      }}
+    >
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -1045,45 +1261,67 @@ function AnalyzeDialog({ candidate, onClose }: { candidate: Candidate | null; on
         {data && (
           <div className="space-y-4 text-sm">
             <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">Role fit</div>
+              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">
+                Role fit
+              </div>
               <p>{data.role_fit_reasoning}</p>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <div className="text-xs font-mono uppercase tracking-wider text-emerald-600 mb-1">Strengths</div>
+                <div className="text-xs font-mono uppercase tracking-wider text-emerald-600 mb-1">
+                  Strengths
+                </div>
                 <ul className="space-y-1 text-xs list-disc pl-4">
-                  {data.strengths.map((s, i) => <li key={i}>{s}</li>)}
+                  {data.strengths.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
                 </ul>
               </div>
               <div>
-                <div className="text-xs font-mono uppercase tracking-wider text-amber-600 mb-1">Gaps</div>
+                <div className="text-xs font-mono uppercase tracking-wider text-amber-600 mb-1">
+                  Gaps
+                </div>
                 <ul className="space-y-1 text-xs list-disc pl-4">
-                  {data.gaps.map((s, i) => <li key={i}>{s}</li>)}
+                  {data.gaps.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
                 </ul>
               </div>
             </div>
             {data.red_flags.length > 0 && (
               <div>
-                <div className="text-xs font-mono uppercase tracking-wider text-destructive mb-1">Red flags</div>
+                <div className="text-xs font-mono uppercase tracking-wider text-destructive mb-1">
+                  Red flags
+                </div>
                 <ul className="space-y-1 text-xs list-disc pl-4">
-                  {data.red_flags.map((s, i) => <li key={i}>{s}</li>)}
+                  {data.red_flags.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
                 </ul>
               </div>
             )}
             <div>
-              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">Interview questions</div>
+              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">
+                Interview questions
+              </div>
               <ol className="space-y-1 text-xs list-decimal pl-4">
-                {data.interview_questions.map((s, i) => <li key={i}>{s}</li>)}
+                {data.interview_questions.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
               </ol>
             </div>
             <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
-              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Recommended</div>
+              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                Recommended
+              </div>
               <div className="font-medium text-primary">{data.recommended_decision}</div>
             </div>
           </div>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1106,7 +1344,10 @@ function CompareDialog({
   const [data, setData] = useState<ComparisonResult | null>(null);
 
   useEffect(() => {
-    if (!open || ids.length < 2) { setData(null); return; }
+    if (!open || ids.length < 2) {
+      setData(null);
+      return;
+    }
     setBusy(true);
     setData(null);
     compare({ data: { ids } })
@@ -1118,7 +1359,12 @@ function CompareDialog({
   const picked = candidates.filter((c) => ids.includes(c.id));
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (!o) onClose();
+      }}
+    >
       <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -1136,7 +1382,10 @@ function CompareDialog({
         {data && (
           <div className="space-y-4">
             <p className="text-sm">{data.summary}</p>
-            <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${data.rows.length}, minmax(0, 1fr))` }}>
+            <div
+              className="grid gap-3"
+              style={{ gridTemplateColumns: `repeat(${data.rows.length}, minmax(0, 1fr))` }}
+            >
               {data.rows.map((row, i) => {
                 const isWinner = row.full_name === data.winner;
                 return (
@@ -1146,22 +1395,36 @@ function CompareDialog({
                   >
                     <div className="flex items-center gap-2 mb-2">
                       <div className="font-medium text-sm truncate">{row.full_name}</div>
-                      {isWinner && <span className="text-[10px] font-mono uppercase text-primary">Top pick</span>}
+                      {isWinner && (
+                        <span className="text-[10px] font-mono uppercase text-primary">
+                          Top pick
+                        </span>
+                      )}
                     </div>
                     <div className="space-y-2">
                       <div>
-                        <div className="text-[10px] font-mono uppercase text-emerald-600 mb-1">Strengths</div>
+                        <div className="text-[10px] font-mono uppercase text-emerald-600 mb-1">
+                          Strengths
+                        </div>
                         <ul className="text-xs space-y-0.5 list-disc pl-3">
-                          {row.strengths.map((s, j) => <li key={j}>{s}</li>)}
+                          {row.strengths.map((s, j) => (
+                            <li key={j}>{s}</li>
+                          ))}
                         </ul>
                       </div>
                       <div>
-                        <div className="text-[10px] font-mono uppercase text-amber-600 mb-1">Gaps</div>
+                        <div className="text-[10px] font-mono uppercase text-amber-600 mb-1">
+                          Gaps
+                        </div>
                         <ul className="text-xs space-y-0.5 list-disc pl-3">
-                          {row.gaps.map((s, j) => <li key={j}>{s}</li>)}
+                          {row.gaps.map((s, j) => (
+                            <li key={j}>{s}</li>
+                          ))}
                         </ul>
                       </div>
-                      <div className="pt-1 border-t border-border/40 text-xs text-muted-foreground">{row.verdict}</div>
+                      <div className="pt-1 border-t border-border/40 text-xs text-muted-foreground">
+                        {row.verdict}
+                      </div>
                     </div>
                   </div>
                 );
@@ -1170,14 +1433,19 @@ function CompareDialog({
           </div>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
 
-const NOTIFY_TEMPLATES: { label: string; body: (c: { full_name: string; role_applied: string }) => string }[] = [
+const NOTIFY_TEMPLATES: {
+  label: string;
+  body: (c: { full_name: string; role_applied: string }) => string;
+}[] = [
   {
     label: "Invite to interview",
     body: (c) =>
@@ -1186,7 +1454,7 @@ const NOTIFY_TEMPLATES: { label: string; body: (c: { full_name: string; role_app
   {
     label: "You're hired 🎉",
     body: (c) =>
-      `Hi ${c.full_name.split(" ")[0] ?? "there"}, congratulations! We'd like to offer you the ${c.role_applied} position at Mandai. Our HR team will reach out shortly with next steps.`,
+      `Hi ${c.full_name.split(" ")[0] ?? "there"}, congratulations! We'd like to offer you the ${c.role_applied} position at App. Our HR team will reach out shortly with next steps.`,
   },
   {
     label: "On hold / talent pool",
@@ -1200,7 +1468,13 @@ const NOTIFY_TEMPLATES: { label: string; body: (c: { full_name: string; role_app
   },
 ];
 
-function NotifyDialog({ candidate, onClose }: { candidate: Candidate | null; onClose: () => void }) {
+function NotifyDialog({
+  candidate,
+  onClose,
+}: {
+  candidate: Candidate | null;
+  onClose: () => void;
+}) {
   const notify = useServerFn(notifyCandidate);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1255,7 +1529,9 @@ function NotifyDialog({ candidate, onClose }: { candidate: Candidate | null; onC
           />
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={busy}>
+            Cancel
+          </Button>
           <Button onClick={send} disabled={busy || !message.trim()} className="gap-2">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             Send via Telegram

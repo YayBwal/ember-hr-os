@@ -16,7 +16,15 @@ export const listEligibleEmployees = createServerFn({ method: "GET" })
       .not("email", "is", null)
       .order("full_name");
     const list = (emps ?? []).filter((e) => !!e.email);
-    if (list.length === 0) return [] as Array<{ id: string; full_name: string; email: string; position: string | null; department: string | null; taken: boolean }>;
+    if (list.length === 0)
+      return [] as Array<{
+        id: string;
+        full_name: string;
+        email: string;
+        position: string | null;
+        department: string | null;
+        taken: boolean;
+      }>;
     // Mark employees whose email already has any auth account
     const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
     const emailSet = new Set(users.users.map((u) => (u.email ?? "").toLowerCase()));
@@ -32,9 +40,10 @@ export const listEligibleEmployees = createServerFn({ method: "GET" })
 
 export const createTeamLeader = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: CreateTLInput) => {
+  .validator((d: CreateTLInput) => {
     if (!d?.employee_id) throw new Error("Select an employee");
-    if (!d?.password || d.password.length < 8) throw new Error("Password must be at least 8 characters");
+    if (!d?.password || d.password.length < 8)
+      throw new Error("Password must be at least 8 characters");
     return { employee_id: d.employee_id, password: d.password };
   })
   .handler(async ({ data, context }) => {
@@ -42,7 +51,11 @@ export const createTeamLeader = createServerFn({ method: "POST" })
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
     if (!isAdmin) throw new Error("Forbidden: admin only");
 
-    const { data: me } = await supabase.from("profiles").select("org_id").eq("id", userId).maybeSingle();
+    const { data: me } = await supabase
+      .from("profiles")
+      .select("org_id")
+      .eq("id", userId)
+      .maybeSingle();
     const orgId = me?.org_id;
     if (!orgId) throw new Error("Admin has no organization");
 
@@ -92,10 +105,17 @@ export const listTeamLeaders = createServerFn({ method: "GET" })
     const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
     if (!isAdmin) throw new Error("Forbidden");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: roles } = await supabaseAdmin.from("user_roles").select("user_id").eq("role", "team_leader");
+    const { data: roles } = await supabaseAdmin
+      .from("user_roles")
+      .select("user_id")
+      .eq("role", "team_leader");
     const ids = (roles ?? []).map((r) => r.user_id);
-    if (ids.length === 0) return [] as Array<{ id: string; email: string | null; full_name: string | null }>;
-    const { data: profiles } = await supabaseAdmin.from("profiles").select("id, full_name").in("id", ids);
+    if (ids.length === 0)
+      return [] as Array<{ id: string; email: string | null; full_name: string | null }>;
+    const { data: profiles } = await supabaseAdmin
+      .from("profiles")
+      .select("id, full_name")
+      .in("id", ids);
     const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
     const emailMap = new Map(users.users.map((u) => [u.id, u.email ?? null]));
     return (profiles ?? []).map((p) => ({
@@ -107,7 +127,7 @@ export const listTeamLeaders = createServerFn({ method: "GET" })
 
 export const deleteTeamLeader = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { user_id: string }) => {
+  .validator((d: { user_id: string }) => {
     if (!d?.user_id) throw new Error("user_id required");
     return d;
   })
@@ -117,7 +137,10 @@ export const deleteTeamLeader = createServerFn({ method: "POST" })
     if (!isAdmin) throw new Error("Forbidden");
     if (data.user_id === userId) throw new Error("Cannot delete yourself");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: roles } = await supabaseAdmin.from("user_roles").select("role").eq("user_id", data.user_id);
+    const { data: roles } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", data.user_id);
     const roleList = (roles ?? []).map((r) => r.role);
     if (roleList.includes("admin")) throw new Error("Cannot remove an admin via this action");
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.user_id);

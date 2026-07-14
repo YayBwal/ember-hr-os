@@ -12,13 +12,23 @@ import { Badge } from "@/components/ui/badge";
 import { initials } from "@/lib/format";
 import { toast } from "sonner";
 import { useHasRole } from "@/hooks/use-user-roles";
-import { createTeamLeader, listTeamLeaders, deleteTeamLeader, listEligibleEmployees } from "@/lib/admin-users.functions";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  createTeamLeader,
+  listTeamLeaders,
+  deleteTeamLeader,
+  listEligibleEmployees,
+} from "@/lib/admin-users.functions";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Crown, Trash2, UserPlus } from "lucide-react";
 
-
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "Settings · Mandai" }] }),
+  head: () => ({ meta: [{ title: "Settings · App" }] }),
   component: SettingsPage,
 });
 
@@ -66,14 +76,23 @@ function SettingsPage() {
         <div className="mt-6 max-w-xl space-y-6 rounded-xl border border-border bg-card p-6">
           <div className="flex items-center gap-4">
             <Avatar className="h-14 w-14">
-              <AvatarFallback className="bg-primary/10 text-primary">{initials(name || "?")}</AvatarFallback>
+              <AvatarFallback className="bg-primary/10 text-primary">
+                {initials(name || "?")}
+              </AvatarFallback>
             </Avatar>
-            <div className="text-sm text-muted-foreground">Display avatar derived from your name.</div>
+            <div className="text-sm text-muted-foreground">
+              Display avatar derived from your name.
+            </div>
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="name">Full name</Label>
-            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
+            <Input
+              id="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={100}
+            />
           </div>
 
           <div className="flex justify-end">
@@ -119,7 +138,9 @@ function TeamLeaderAdmin() {
     mutationFn: () => createFn({ data: { employee_id: employeeId, password } }),
     onSuccess: () => {
       toast.success("Team Leader account created. Share the credentials privately.");
-      setEmployeeId(""); setPassword(""); setOpen(false);
+      setEmployeeId("");
+      setPassword("");
+      setOpen(false);
       qc.invalidateQueries({ queryKey: ["admin", "team-leaders"] });
       qc.invalidateQueries({ queryKey: ["admin", "eligible-employees"] });
     },
@@ -149,8 +170,9 @@ function TeamLeaderAdmin() {
             <h2 className="font-display text-lg font-semibold tracking-tight">Team Leaders</h2>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Only existing company employees can be promoted to Team Leader. Pick an employee, set a temporary password,
-            and share the email and password privately (e.g. via your team chat).
+            Only existing app employees can be promoted to Team Leader. Pick an employee, set a
+            temporary password, and share the email and password privately (e.g. via your team
+            chat).
           </p>
         </div>
         <Button size="sm" onClick={() => setOpen((v) => !v)}>
@@ -164,7 +186,11 @@ function TeamLeaderAdmin() {
             <Label htmlFor="tl-emp">Employee</Label>
             <Select value={employeeId} onValueChange={setEmployeeId}>
               <SelectTrigger id="tl-emp">
-                <SelectValue placeholder={availableEmployees.length ? "Select an employee…" : "No eligible employees"} />
+                <SelectValue
+                  placeholder={
+                    availableEmployees.length ? "Select an employee…" : "No eligible employees"
+                  }
+                />
               </SelectTrigger>
               <SelectContent>
                 {availableEmployees.map((e) => (
@@ -183,7 +209,13 @@ function TeamLeaderAdmin() {
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="tl-pass">Temporary password</Label>
-            <Input id="tl-pass" type="text" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="min 8 characters" />
+            <Input
+              id="tl-pass"
+              type="text"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="min 8 characters"
+            />
           </div>
           <div className="sm:col-span-2 flex justify-end">
             <Button
@@ -203,10 +235,15 @@ function TeamLeaderAdmin() {
           </div>
         )}
         {(leaders ?? []).map((l) => (
-          <div key={l.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+          <div
+            key={l.id}
+            className="flex items-center justify-between gap-3 rounded-lg border border-border p-3"
+          >
             <div className="flex min-w-0 items-center gap-3">
               <Avatar className="h-9 w-9">
-                <AvatarFallback className="bg-amber-500/10 text-amber-600 text-xs">{initials(l.full_name ?? l.email ?? "?")}</AvatarFallback>
+                <AvatarFallback className="bg-amber-500/10 text-amber-600 text-xs">
+                  {initials(l.full_name ?? l.email ?? "?")}
+                </AvatarFallback>
               </Avatar>
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium">{l.full_name ?? "Unnamed"}</div>
@@ -214,13 +251,16 @@ function TeamLeaderAdmin() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-[10px]">Team Leader</Badge>
+              <Badge variant="secondary" className="text-[10px]">
+                Team Leader
+              </Badge>
               <Button
                 size="icon"
                 variant="ghost"
                 className="h-8 w-8 text-destructive hover:text-destructive"
                 onClick={() => {
-                  if (confirm(`Remove ${l.full_name ?? l.email}? This deletes their login.`)) remove.mutate(l.id);
+                  if (confirm(`Remove ${l.full_name ?? l.email}? This deletes their login.`))
+                    remove.mutate(l.id);
                 }}
                 disabled={remove.isPending}
               >
@@ -233,4 +273,3 @@ function TeamLeaderAdmin() {
     </div>
   );
 }
-

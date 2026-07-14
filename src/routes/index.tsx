@@ -16,18 +16,18 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { formatMMKCompact } from "@/lib/format";
-import logoAsset from "@/assets/mandai-logo.png.asset.json";
+import logoAsset from "@/assets/app-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Mandai — AI HR Operating System for HR & Team Leaders" },
+      { title: "App — AI HR Operating System for HR & Team Leaders" },
       {
         name: "description",
         content:
           "Telegram-powered recruitment, live workforce ops, meeting-to-task delivery, MMK payroll and KPI-driven bonuses — built for HR and Team Leaders.",
       },
-      { property: "og:title", content: "Mandai — AI HR Operating System" },
+      { property: "og:title", content: "App — AI HR Operating System" },
       {
         property: "og:description",
         content:
@@ -59,14 +59,24 @@ function Nav() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <Link to="/" className="flex items-center gap-2">
           <LogoMark />
-          <span className="font-display text-lg font-semibold tracking-tight">Mandai</span>
+          <span className="font-display text-lg font-semibold tracking-tight">App</span>
         </Link>
         <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
-          <a href="#roles" className="hover:text-foreground transition-colors">Roles</a>
-          <a href="#pipeline" className="hover:text-foreground transition-colors">Pipeline</a>
-          <a href="#operations" className="hover:text-foreground transition-colors">Operations</a>
-          <a href="#financial" className="hover:text-foreground transition-colors">Financial</a>
-          <a href="#feedback" className="hover:text-foreground transition-colors">Feedback</a>
+          <a href="#roles" className="hover:text-foreground transition-colors">
+            Roles
+          </a>
+          <a href="#pipeline" className="hover:text-foreground transition-colors">
+            Pipeline
+          </a>
+          <a href="#operations" className="hover:text-foreground transition-colors">
+            Operations
+          </a>
+          <a href="#financial" className="hover:text-foreground transition-colors">
+            Financial
+          </a>
+          <a href="#feedback" className="hover:text-foreground transition-colors">
+            Feedback
+          </a>
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />
@@ -77,13 +87,7 @@ function Nav() {
 }
 
 function LogoMark({ className = "h-10 w-10" }: { className?: string }) {
-  return (
-    <img
-      src={logoAsset.url}
-      alt="Mandai"
-      className={`${className} object-contain`}
-    />
-  );
+  return <img src={logoAsset.url} alt="App" className={`${className} object-contain`} />;
 }
 
 function Hero() {
@@ -105,9 +109,9 @@ function Hero() {
             <span className="text-primary">two clear roles.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Mandai connects a Telegram bot, your hiring pipeline, live operations, meeting-driven delivery,
-            KPI calculation and MMK payroll into a single AI-driven loop — with role-aware views for HR
-            and Team Leaders.
+            App connects a Telegram bot, your hiring pipeline, live operations, meeting-driven
+            delivery, KPI calculation and MMK payroll into a single AI-driven loop — with role-aware
+            views for HR and Team Leaders.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -149,7 +153,7 @@ const ROLES = [
     icon: ShieldCheck,
     name: "HR",
     blurb:
-      "Owns recruitment, operations oversight, payroll, KPI calculation and feedback. Sees the whole company.",
+      "Owns recruitment, operations oversight, payroll, KPI calculation and feedback. Sees the whole app.",
     points: [
       "Pipeline with Telegram CV intake & Talent Pool",
       "Promotions & Demotions with salary-band guardrails",
@@ -176,13 +180,15 @@ function RolesSection() {
     <section id="roles" className="border-b border-border/60 bg-muted/30">
       <div className="mx-auto max-w-7xl px-6 py-24">
         <div className="max-w-2xl">
-          <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary">Role-aware workspace</div>
+          <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary">
+            Role-aware workspace
+          </div>
           <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
             HR sees the system. Team Leaders see their team.
           </h2>
           <p className="mt-4 text-base text-muted-foreground">
-            Switch roles from the top of the workspace. Each role renders only the surface it needs — no
-            cross-contamination, no clutter.
+            Switch roles from the top of the workspace. Each role renders only the surface it needs
+            — no cross-contamination, no clutter.
           </p>
         </div>
         <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-2">
@@ -301,19 +307,25 @@ function FeatureGrid() {
     <section className="border-b border-border/60">
       <div className="mx-auto max-w-7xl px-6 py-24">
         <div className="max-w-2xl">
-          <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary">Six modules · One loop</div>
+          <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary">
+            Six modules · One loop
+          </div>
           <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
             Every HR motion, on one canvas.
           </h2>
           <p className="mt-4 text-base text-muted-foreground">
-            From Telegram CV intake to MMK payslip — Mandai is the connective tissue across recruitment,
-            operations, delivery, finance and feedback.
+            From Telegram CV intake to MMK payslip — App is the connective tissue across
+            recruitment, operations, delivery, finance and feedback.
           </p>
         </div>
 
         <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
-            <div key={f.id} id={f.id} className="group relative bg-card p-8 transition-colors hover:bg-accent/30">
+            <div
+              key={f.id}
+              id={f.id}
+              className="group relative bg-card p-8 transition-colors hover:bg-accent/30"
+            >
               <div className="flex items-center justify-between">
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/20">
                   <f.icon className="h-5 w-5" />
@@ -345,7 +357,9 @@ function DashboardPreview() {
     <section className="relative border-b border-border/60 bg-muted/30">
       <div className="mx-auto max-w-7xl px-6 py-24">
         <div className="mx-auto max-w-2xl text-center">
-          <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary">Live workspace</div>
+          <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary">
+            Live workspace
+          </div>
           <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
             A workspace that moves with the work.
           </h2>
@@ -358,7 +372,9 @@ function DashboardPreview() {
               <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
               <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
             </div>
-            <div className="ml-2 font-mono text-[11px] text-muted-foreground">mandai.workspace / operations</div>
+            <div className="ml-2 font-mono text-[11px] text-muted-foreground">
+              app.workspace / operations
+            </div>
             <div className="ml-auto flex items-center gap-1.5 text-[11px] text-primary">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
@@ -378,7 +394,9 @@ function DashboardPreview() {
                     key={m}
                     className={`flex items-center gap-2 rounded-md px-2 py-1.5 ${i === 1 ? "bg-primary/10 text-primary" : "text-muted-foreground"}`}
                   >
-                    <span className={`h-1.5 w-1.5 rounded-full ${i === 1 ? "bg-primary" : "bg-muted-foreground/40"}`} />
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${i === 1 ? "bg-primary" : "bg-muted-foreground/40"}`}
+                    />
                     {m}
                   </li>
                 ))}
@@ -393,8 +411,16 @@ function DashboardPreview() {
               </div>
               <div className="mt-6 grid gap-3 md:grid-cols-4">
                 {[
-                  { name: "To Do", count: 6, tasks: ["Screen 10 Telegram CVs", "Refresh attendance"] },
-                  { name: "In Progress", count: 4, tasks: ["Finalize Q3 payroll", "Promotion review"] },
+                  {
+                    name: "To Do",
+                    count: 6,
+                    tasks: ["Screen 10 Telegram CVs", "Refresh attendance"],
+                  },
+                  {
+                    name: "In Progress",
+                    count: 4,
+                    tasks: ["Finalize Q3 payroll", "Promotion review"],
+                  },
                   { name: "Review", count: 3, tasks: ["TL ratings — Eng", "Bonus overrides"] },
                   { name: "Done", count: 10, tasks: ["Survey #4 published"] },
                 ].map((col, idx) => (
@@ -403,13 +429,18 @@ function DashboardPreview() {
                       <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                         {col.name}
                       </span>
-                      <span className={`rounded px-1.5 py-0.5 text-[10px] font-mono ${idx === 1 ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-mono ${idx === 1 ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}
+                      >
                         {col.count}
                       </span>
                     </div>
                     <div className="mt-2 space-y-2">
                       {col.tasks.map((t) => (
-                        <div key={t} className="rounded border border-border bg-background p-2 text-xs">
+                        <div
+                          key={t}
+                          className="rounded border border-border bg-background p-2 text-xs"
+                        >
                           {t}
                         </div>
                       ))}
@@ -425,14 +456,28 @@ function DashboardPreview() {
   );
 }
 
-function KpiTile({ label, value, trend, accent }: { label: string; value: string; trend?: boolean; accent?: boolean }) {
+function KpiTile({
+  label,
+  value,
+  trend,
+  accent,
+}: {
+  label: string;
+  value: string;
+  trend?: boolean;
+  accent?: boolean;
+}) {
   return (
-    <div className={`rounded-lg border p-3 ${accent ? "border-primary/30 bg-primary/5" : "border-border bg-card"}`}>
+    <div
+      className={`rounded-lg border p-3 ${accent ? "border-primary/30 bg-primary/5" : "border-border bg-card"}`}
+    >
       <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">
         <span>{label}</span>
         {trend && <Activity className="h-3 w-3 text-primary" />}
       </div>
-      <div className={`mt-1 font-display text-xl font-semibold tracking-tight ${accent ? "text-primary" : ""}`}>
+      <div
+        className={`mt-1 font-display text-xl font-semibold tracking-tight ${accent ? "text-primary" : ""}`}
+      >
         {value}
       </div>
     </div>
@@ -449,7 +494,7 @@ function Timeline() {
     },
     {
       icon: Sparkles,
-      eyebrow: "With Mandai",
+      eyebrow: "With App",
       title: "AI loop",
       body: "Telegram intake feeds the pipeline. Tasks update KPIs. KPIs feed bonuses. Payroll recomputes — continuously.",
     },
@@ -457,7 +502,7 @@ function Timeline() {
       icon: GitBranch,
       eyebrow: "Outcome",
       title: "One system",
-      body: "HR steers the company. Team Leaders steer their team. Everyone reads the same live state.",
+      body: "HR steers the app. Team Leaders steer their team. Everyone reads the same live state.",
     },
   ];
   return (
@@ -474,14 +519,18 @@ function Timeline() {
           <ol className="space-y-10">
             {items.map((it, i) => (
               <li key={it.title} className="relative grid gap-4 md:grid-cols-2 md:gap-12">
-                <div className={`md:order-${i % 2 === 0 ? "1" : "2"} ${i % 2 === 0 ? "md:text-right" : ""}`}>
+                <div
+                  className={`md:order-${i % 2 === 0 ? "1" : "2"} ${i % 2 === 0 ? "md:text-right" : ""}`}
+                >
                   <div className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-primary">
                     <it.icon className="h-5 w-5" />
                   </div>
                   <div className="mt-3 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
                     {it.eyebrow}
                   </div>
-                  <h3 className="mt-1 font-display text-2xl font-semibold tracking-tight">{it.title}</h3>
+                  <h3 className="mt-1 font-display text-2xl font-semibold tracking-tight">
+                    {it.title}
+                  </h3>
                 </div>
                 <div className={`md:order-${i % 2 === 0 ? "2" : "1"}`}>
                   <p className="text-base leading-relaxed text-muted-foreground">{it.body}</p>
@@ -528,9 +577,9 @@ function Footer() {
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-8 text-xs text-muted-foreground sm:flex-row">
         <div className="flex items-center gap-2">
           <LogoMark />
-          <span>Mandai · AI HR Operating System</span>
+          <span>App · AI HR Operating System</span>
         </div>
-        <div className="font-mono">© {new Date().getFullYear()} Mandai</div>
+        <div className="font-mono">© {new Date().getFullYear()} App</div>
       </div>
     </footer>
   );

@@ -13,8 +13,8 @@ export const Route = createFileRoute("/reset-password")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Reset password · Mandai" },
-      { name: "description", content: "Set a new password for your Mandai workspace." },
+      { title: "Reset password · App" },
+      { name: "description", content: "Set a new password for your App workspace." },
     ],
   }),
   component: ResetPasswordPage,
@@ -63,20 +63,39 @@ function ResetPasswordPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-6">
       <div className="w-full max-w-sm">
-        <Link to="/auth" className="mb-6 inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground">
+        <Link
+          to="/auth"
+          className="mb-6 inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="h-3 w-3" /> Back to sign in
         </Link>
         <h1 className="font-display text-2xl font-semibold tracking-tight">Reset password</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Choose a new password for your workspace.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Choose a new password for your workspace.
+        </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="new-password">New password</Label>
-            <Input id="new-password" name="password" type="password" autoComplete="new-password" required minLength={8} />
+            <Input
+              id="new-password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="confirm-password">Confirm password</Label>
-            <Input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" required minLength={8} />
+            <Input
+              id="confirm-password"
+              name="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+            />
           </div>
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update password"}

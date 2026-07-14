@@ -47,7 +47,7 @@ function isParseInput(v: unknown): v is ParseInput {
 
 export const parseCv = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => {
+  .validator((data: unknown) => {
     if (!isParseInput(data)) throw new Error("Invalid input");
     return data;
   })
@@ -109,9 +109,10 @@ export const parseCv = createServerFn({ method: "POST" })
         { type: "text", text: `${userPrompt}\n\n--- CV TEXT ---\n${decoded.slice(0, 60000)}` },
       ];
     } else {
-      throw new Error("Unsupported file type — please upload a PDF or TXT (convert DOCX to PDF first)");
+      throw new Error(
+        "Unsupported file type — please upload a PDF or TXT (convert DOCX to PDF first)",
+      );
     }
-
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -127,17 +128,18 @@ export const parseCv = createServerFn({ method: "POST" })
       }),
     });
 
-
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
       if (res.status === 429) throw new Error("AI rate limit — please retry in a moment");
-      if (res.status === 402) throw new Error("AI credits exhausted — add credits in workspace settings");
+      if (res.status === 402)
+        throw new Error("AI credits exhausted — add credits in workspace settings");
       if (/document has no pages|could not be processed|unsupported|invalid.*pdf/i.test(errText)) {
-        throw new Error("This PDF couldn't be read (it may be scanned, image-only, or password-protected). Please upload a text-based PDF or a .txt file.");
+        throw new Error(
+          "This PDF couldn't be read (it may be scanned, image-only, or password-protected). Please upload a text-based PDF or a .txt file.",
+        );
       }
       throw new Error(`CV parse failed (${res.status}): ${errText.slice(0, 300)}`);
     }
-
 
     const json = (await res.json()) as {
       choices?: { message?: { content?: string } }[];
@@ -173,7 +175,7 @@ interface ScoreInput {
 
 export const scoreManual = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => {
+  .validator((data: unknown) => {
     const o = data as ScoreInput;
     if (!o?.full_name || !o?.role) throw new Error("full_name and role required");
     return o;
@@ -227,7 +229,11 @@ export interface DeepAnalysis {
   recommended_decision: string;
 }
 
-async function callJson(apiKey: string, prompt: string, model = "google/gemini-2.5-pro"): Promise<unknown> {
+async function callJson(
+  apiKey: string,
+  prompt: string,
+  model = "google/gemini-2.5-pro",
+): Promise<unknown> {
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Lovable-API-Key": apiKey },
@@ -240,12 +246,15 @@ async function callJson(apiKey: string, prompt: string, model = "google/gemini-2
   if (!res.ok) {
     const t = await res.text().catch(() => "");
     if (res.status === 429) throw new Error("AI rate limit — please retry shortly");
-    if (res.status === 402) throw new Error("AI credits exhausted — add credits in workspace settings");
+    if (res.status === 402)
+      throw new Error("AI credits exhausted — add credits in workspace settings");
     throw new Error(`AI failed (${res.status}): ${t.slice(0, 200)}`);
   }
   const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   const text = j.choices?.[0]?.message?.content ?? "{}";
-  try { return JSON.parse(text); } catch {
+  try {
+    return JSON.parse(text);
+  } catch {
     const m = text.match(/\{[\s\S]*\}/);
     return m ? JSON.parse(m[0]) : {};
   }
@@ -253,7 +262,7 @@ async function callJson(apiKey: string, prompt: string, model = "google/gemini-2
 
 export const analyzeCandidate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => {
+  .validator((data: unknown) => {
     const o = data as { candidate_id?: string };
     if (!o?.candidate_id) throw new Error("candidate_id required");
     return { candidate_id: o.candidate_id };
@@ -316,7 +325,7 @@ export interface ComparisonResult {
 
 export const compareCandidates = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => {
+  .validator((data: unknown) => {
     const o = data as { ids?: string[] };
     if (!Array.isArray(o?.ids) || o.ids.length < 2 || o.ids.length > 4) {
       throw new Error("Pick 2 to 4 candidates to compare");
@@ -334,16 +343,27 @@ export const compareCandidates = createServerFn({ method: "POST" })
       .in("id", data.ids);
     if (error || !cands || cands.length === 0) throw new Error(error?.message ?? "No candidates");
 
-    type Row = { id: string; full_name: string; role_applied: string; skills: string[] | null; notes: string | null; ai_match_score: number };
+    type Row = {
+      id: string;
+      full_name: string;
+      role_applied: string;
+      skills: string[] | null;
+      notes: string | null;
+      ai_match_score: number;
+    };
     const list = cands as Row[];
     const role = list[0].role_applied;
 
     const prompt = `You are an expert technical recruiter. Compare these ${list.length} candidates head-to-head for the role "${role}".
 
-${list.map((c, i) => `Candidate ${i + 1}: ${c.full_name}
+${list
+  .map(
+    (c, i) => `Candidate ${i + 1}: ${c.full_name}
   Match: ${c.ai_match_score}%
   Skills: ${(c.skills ?? []).join(", ") || "none"}
-  Notes: ${c.notes ?? "none"}`).join("\n\n")}
+  Notes: ${c.notes ?? "none"}`,
+  )
+  .join("\n\n")}
 
 Return STRICT JSON (no markdown):
 {
@@ -372,4 +392,3 @@ Use the candidate's full_name as candidate_id.`;
       winner: String(parsed.winner ?? rows[0]?.full_name ?? ""),
     };
   });
-

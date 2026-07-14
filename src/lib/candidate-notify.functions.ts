@@ -3,9 +3,10 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const notifyCandidate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => {
+  .validator((data: unknown) => {
     const o = data as { candidate_id?: string; message?: string };
-    if (!o?.candidate_id || !o?.message?.trim()) throw new Error("candidate_id and message required");
+    if (!o?.candidate_id || !o?.message?.trim())
+      throw new Error("candidate_id and message required");
     return { candidate_id: o.candidate_id, message: o.message.trim() };
   })
   .handler(async ({ data }): Promise<{ ok: true }> => {

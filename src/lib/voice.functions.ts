@@ -2,11 +2,16 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ALL_TOOLS, dispatchTool, type AiAction } from "@/lib/ai-tools";
 
-type Msg = { role: "user" | "assistant" | "tool"; content: string; tool_call_id?: string; name?: string };
+type Msg = {
+  role: "user" | "assistant" | "tool";
+  content: string;
+  tool_call_id?: string;
+  name?: string;
+};
 
 export const voiceChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { messages: Msg[] }) => {
+  .validator((data: { messages: Msg[] }) => {
     if (!data || !Array.isArray(data.messages)) throw new Error("messages required");
     return { messages: data.messages.slice(-16) };
   })
@@ -14,7 +19,7 @@ export const voiceChat = createServerFn({ method: "POST" })
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
 
-    const system = `You are Mandai, a friendly HR/operations voice assistant inside an admin app.
+    const system = `You are App, a friendly HR/operations voice assistant inside an admin app.
 LANGUAGE RULE: Mirror the user's language exactly. If Burmese → reply Burmese. If English → English. Mixed → keep the mix; don't translate proper names.
 Keep replies SHORT (1–2 sentences) — they are spoken aloud. No markdown, no lists.
 You have data tools: kpi_ranking, bonus_totals, payroll_summary, attendance_summary, team_overview, search_candidates, navigate. Call a tool when the user asks about KPIs, payroll, bonuses, attendance, teams, candidates, or wants to open a page. After a tool returns, summarize ONE key number in 1 sentence — do not read the whole table.`;
@@ -54,7 +59,11 @@ You have data tools: kpi_ranking, bonus_totals, payroll_summary, attendance_summ
         const name = call.function?.name;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let args: any = {};
-        try { args = JSON.parse(call.function?.arguments ?? "{}"); } catch { /* ignore */ }
+        try {
+          args = JSON.parse(call.function?.arguments ?? "{}");
+        } catch {
+          /* ignore */
+        }
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const { result, action } = await dispatchTool(name, args, (context as any).supabase);
         if (action) actions.push(action);

@@ -125,7 +125,13 @@ export function VoiceAssistant() {
               </span>
               <span className="text-[10px] text-muted-foreground/70 ml-1">Live S2S</span>
             </div>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={hangup} aria-label="Close">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6"
+              onClick={hangup}
+              aria-label="Close"
+            >
               <X className="h-3 w-3" />
             </Button>
           </div>
@@ -182,9 +188,11 @@ export function VoiceAssistant() {
         onClick={isLive ? () => setOpen((o) => !o) : start}
         size="lg"
         className={`h-14 w-14 rounded-full shadow-xl bg-primary ${
-          status === "speaking" || status === "listening" ? "ring-4 ring-primary/40 animate-pulse" : ""
+          status === "speaking" || status === "listening"
+            ? "ring-4 ring-primary/40 animate-pulse"
+            : ""
         }`}
-        title={isLive ? "Voice assistant active" : "Talk to Mandai AI (Live)"}
+        title={isLive ? "Voice assistant active" : "Talk to App AI (Live)"}
         aria-label="Voice assistant"
       >
         {status === "connecting" || status === "thinking" ? (

@@ -3,7 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const appointTeamLeader = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { teamId: string; employeeId: string }) => d)
+  .validator((d: { teamId: string; employeeId: string }) => d)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("appoint_team_leader", {
       _team_id: data.teamId,
@@ -15,7 +15,7 @@ export const appointTeamLeader = createServerFn({ method: "POST" })
 
 export const removeTeamLeader = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { teamId: string }) => d)
+  .validator((d: { teamId: string }) => d)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("remove_team_leader", { _team_id: data.teamId });
     if (error) throw new Error(error.message);
@@ -24,7 +24,7 @@ export const removeTeamLeader = createServerFn({ method: "POST" })
 
 export const addTeamMemberFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { teamId: string; employeeId: string }) => d)
+  .validator((d: { teamId: string; employeeId: string }) => d)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("add_team_member", {
       _team_id: data.teamId,
@@ -36,7 +36,7 @@ export const addTeamMemberFn = createServerFn({ method: "POST" })
 
 export const removeTeamMemberFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { teamId: string; employeeId: string }) => d)
+  .validator((d: { teamId: string; employeeId: string }) => d)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("remove_team_member", {
       _team_id: data.teamId,
@@ -48,7 +48,7 @@ export const removeTeamMemberFn = createServerFn({ method: "POST" })
 
 export const saveTeamReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     (d: {
       id?: string | null;
       teamId: string;
@@ -95,25 +95,20 @@ export const saveTeamReport = createServerFn({ method: "POST" })
 
 export const rateMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    (d: { reportId: string; employeeId: string; rating: number; note?: string }) => d,
-  )
+  .validator((d: { reportId: string; employeeId: string; rating: number; note?: string }) => d)
   .handler(async ({ data, context }) => {
     // Single TL rating; stored into both productivity & quality columns for back-compat
     // (recompute_employee_kpi averages them, so the average equals the single rating).
-    const { error } = await context.supabase
-      .from("member_ratings")
-      .upsert(
-        {
-          report_id: data.reportId,
-          employee_id: data.employeeId,
-          productivity: data.rating,
-          quality: data.rating,
-          note: data.note ?? null,
-        },
-        { onConflict: "report_id,employee_id" },
-      );
+    const { error } = await context.supabase.from("member_ratings").upsert(
+      {
+        report_id: data.reportId,
+        employee_id: data.employeeId,
+        productivity: data.rating,
+        quality: data.rating,
+        note: data.note ?? null,
+      },
+      { onConflict: "report_id,employee_id" },
+    );
     if (error) throw new Error(error.message);
     return { ok: true };
   });
-

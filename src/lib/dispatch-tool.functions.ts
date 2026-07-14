@@ -6,7 +6,7 @@ import { dispatchTool } from "@/lib/ai-tools";
 
 export const dispatchAiTool = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { name: string; args: Record<string, unknown> }) => {
+  .validator((data: { name: string; args: Record<string, unknown> }) => {
     if (!data?.name || typeof data.name !== "string") throw new Error("name required");
     return { name: data.name, args: data.args ?? {} };
   })

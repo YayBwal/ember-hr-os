@@ -64,7 +64,8 @@ export const Route = createFileRoute("/api/public/agent/tools")({
         try {
           switch (payload.tool) {
             case "create_task": {
-              const { title, description, assignee_employee_id, effort_points, due_date, status } = args;
+              const { title, description, assignee_employee_id, effort_points, due_date, status } =
+                args;
               if (!title) return Response.json({ error: "title required" }, { status: 400 });
               const { data, error } = await supabaseAdmin
                 .from("tasks")
@@ -84,7 +85,8 @@ export const Route = createFileRoute("/api/public/agent/tools")({
             }
             case "move_task": {
               const { task_id, status } = args;
-              if (!task_id || !status) return Response.json({ error: "task_id + status required" }, { status: 400 });
+              if (!task_id || !status)
+                return Response.json({ error: "task_id + status required" }, { status: 400 });
               const update = {
                 status: status as "todo" | "in_progress" | "review" | "done",
                 ...(status === "done" ? { completed_at: new Date().toISOString() } : {}),
@@ -123,14 +125,26 @@ export const Route = createFileRoute("/api/public/agent/tools")({
             }
             case "get_kpis": {
               const [emp, tasks, candidates] = await Promise.all([
-                supabaseAdmin.from("employees").select("id", { count: "exact", head: true }).eq("org_id", orgId),
-                supabaseAdmin.from("tasks").select("status", { count: "exact" }).eq("org_id", orgId),
-                supabaseAdmin.from("candidates").select("id", { count: "exact", head: true }).eq("org_id", orgId),
+                supabaseAdmin
+                  .from("employees")
+                  .select("id", { count: "exact", head: true })
+                  .eq("org_id", orgId),
+                supabaseAdmin
+                  .from("tasks")
+                  .select("status", { count: "exact" })
+                  .eq("org_id", orgId),
+                supabaseAdmin
+                  .from("candidates")
+                  .select("id", { count: "exact", head: true })
+                  .eq("org_id", orgId),
               ]);
-              const tasksByStatus = (tasks.data ?? []).reduce<Record<string, number>>((acc, t: any) => {
-                acc[t.status] = (acc[t.status] ?? 0) + 1;
-                return acc;
-              }, {});
+              const tasksByStatus = (tasks.data ?? []).reduce<Record<string, number>>(
+                (acc, t: any) => {
+                  acc[t.status] = (acc[t.status] ?? 0) + 1;
+                  return acc;
+                },
+                {},
+              );
               return Response.json({
                 ok: true,
                 kpis: {
