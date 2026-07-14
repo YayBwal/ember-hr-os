@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const getCvSignedUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => {
+  .validator((data: unknown) => {
     const o = data as { storage_path?: string };
     if (!o?.storage_path) throw new Error("storage_path required");
     return { storage_path: o.storage_path };

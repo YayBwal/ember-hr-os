@@ -13,7 +13,7 @@ const MODEL = "models/gemini-3.1-flash-live-preview";
 const LIVE_WS_BASE =
   "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained";
 
-const SYSTEM_INSTRUCTION = `You are Mandai — a friendly, professional HR/operations voice assistant in an admin app.
+const SYSTEM_INSTRUCTION = `You are App — a friendly, professional HR/operations voice assistant in an admin app.
 LANGUAGE: Match the user's language. If they speak Burmese, reply in Burmese; English, reply in English. Mixed, keep the mix.
 STYLE: Keep replies SHORT (1–2 sentences) — they are spoken aloud. No markdown, no lists, no long numbers; round MMK values.
 TOOLS: kpi_ranking, bonus_totals, payroll_summary, attendance_summary, team_overview, search_candidates, navigate.
@@ -122,7 +122,9 @@ export class GeminiLiveSession {
     this.setStatus("connecting");
 
     // Auth token for the mint endpoint.
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     const accessToken = session?.access_token;
     if (!accessToken) {
       this.emit({ type: "error", message: "Not signed in" });
@@ -234,9 +236,17 @@ export class GeminiLiveSession {
     ws.onmessage = async (e) => {
       let msg: Record<string, unknown>;
       if (typeof e.data === "string") {
-        try { msg = JSON.parse(e.data); } catch { return; }
+        try {
+          msg = JSON.parse(e.data);
+        } catch {
+          return;
+        }
       } else if (e.data instanceof Blob) {
-        try { msg = JSON.parse(await e.data.text()); } catch { return; }
+        try {
+          msg = JSON.parse(await e.data.text());
+        } catch {
+          return;
+        }
       } else {
         return;
       }
@@ -244,7 +254,10 @@ export class GeminiLiveSession {
     };
 
     ws.onerror = () => {
-      this.emit({ type: "error", message: "Voice connection error. Switch to Chat mode if it persists." });
+      this.emit({
+        type: "error",
+        message: "Voice connection error. Switch to Chat mode if it persists.",
+      });
       this.setStatus("error");
     };
     ws.onclose = (ev) => {
@@ -308,22 +321,37 @@ export class GeminiLiveSession {
     }
 
     // toolCall -> dispatch -> send toolResponse
-    const tc = msg.toolCall as { functionCalls?: Array<{ id?: string; name: string; args?: Record<string, unknown> }> } | undefined;
+    const tc = msg.toolCall as
+      | { functionCalls?: Array<{ id?: string; name: string; args?: Record<string, unknown> }> }
+      | undefined;
     if (tc?.functionCalls?.length) {
       this.setStatus("thinking");
-      const functionResponses: Array<{ id?: string; name: string; response: { output: unknown } }> = [];
+      const functionResponses: Array<{ id?: string; name: string; response: { output: unknown } }> =
+        [];
       for (const call of tc.functionCalls) {
         try {
           if (call.name === "navigate") {
             const route = (call.args?.route as string) ?? "/";
             this.emit({ type: "action", action: { type: "navigate", to: route } });
-            functionResponses.push({ id: call.id, name: call.name, response: { output: { ok: true } } });
+            functionResponses.push({
+              id: call.id,
+              name: call.name,
+              response: { output: { ok: true } },
+            });
             continue;
           }
           const out = await dispatchAiTool({ data: { name: call.name, args: call.args ?? {} } });
-          const parsed = JSON.parse(out.json) as { result: unknown; action?: { type: "navigate"; to: string } };
-          if (parsed.action?.type === "navigate") this.emit({ type: "action", action: parsed.action });
-          functionResponses.push({ id: call.id, name: call.name, response: { output: parsed.result } });
+          const parsed = JSON.parse(out.json) as {
+            result: unknown;
+            action?: { type: "navigate"; to: string };
+          };
+          if (parsed.action?.type === "navigate")
+            this.emit({ type: "action", action: parsed.action });
+          functionResponses.push({
+            id: call.id,
+            name: call.name,
+            response: { output: parsed.result },
+          });
         } catch (err) {
           functionResponses.push({
             id: call.id,
@@ -357,12 +385,36 @@ export class GeminiLiveSession {
 
   async stop() {
     this.closed = true;
-    try { this.ws?.close(); } catch { /* noop */ }
-    try { this.workletNode?.disconnect(); } catch { /* noop */ }
-    try { this.sourceNode?.disconnect(); } catch { /* noop */ }
-    try { this.micStream?.getTracks().forEach((t) => t.stop()); } catch { /* noop */ }
-    try { await this.audioCtxIn?.close(); } catch { /* noop */ }
-    try { await this.audioCtxOut?.close(); } catch { /* noop */ }
+    try {
+      this.ws?.close();
+    } catch {
+      /* noop */
+    }
+    try {
+      this.workletNode?.disconnect();
+    } catch {
+      /* noop */
+    }
+    try {
+      this.sourceNode?.disconnect();
+    } catch {
+      /* noop */
+    }
+    try {
+      this.micStream?.getTracks().forEach((t) => t.stop());
+    } catch {
+      /* noop */
+    }
+    try {
+      await this.audioCtxIn?.close();
+    } catch {
+      /* noop */
+    }
+    try {
+      await this.audioCtxOut?.close();
+    } catch {
+      /* noop */
+    }
     this.ws = null;
     this.workletNode = null;
     this.sourceNode = null;

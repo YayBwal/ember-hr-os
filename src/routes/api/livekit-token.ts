@@ -17,11 +17,9 @@ export const Route = createFileRoute("/api/livekit-token")({
         const accessToken = authHeader.replace(/^Bearer\s+/i, "");
         if (!accessToken) return new Response("Unauthorized", { status: 401 });
 
-        const sb = createClient(
-          process.env.SUPABASE_URL!,
-          process.env.SUPABASE_PUBLISHABLE_KEY!,
-          { auth: { persistSession: false, autoRefreshToken: false } },
-        );
+        const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
         const { data: userRes, error: userErr } = await sb.auth.getUser(accessToken);
         if (userErr || !userRes.user) return new Response("Unauthorized", { status: 401 });
         const userId = userRes.user.id;
@@ -35,7 +33,7 @@ export const Route = createFileRoute("/api/livekit-token")({
           .maybeSingle();
         if (!profile) return new Response("No profile", { status: 403 });
 
-        const room = `mandai-${userId.slice(0, 8)}-${Date.now()}`;
+        const room = `app-${userId.slice(0, 8)}-${Date.now()}`;
         const identity = `user-${userId}`;
         const metadata = JSON.stringify({
           userId,
@@ -58,7 +56,13 @@ export const Route = createFileRoute("/api/livekit-token")({
         });
         const token = await at.toJwt();
 
-        return Response.json({ token, url, room, identity, metadata: { userId, orgId: profile.org_id } });
+        return Response.json({
+          token,
+          url,
+          room,
+          identity,
+          metadata: { userId, orgId: profile.org_id },
+        });
       },
     },
   },

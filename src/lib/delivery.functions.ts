@@ -6,7 +6,7 @@ type Priority = "low" | "medium" | "high" | "urgent";
 
 export const createTask = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     (d: {
       title: string;
       description?: string;
@@ -18,7 +18,11 @@ export const createTask = createServerFn({ method: "POST" })
     }) => d,
   )
   .handler(async ({ data, context }) => {
-    const { data: profile } = await context.supabase.from("profiles").select("org_id").eq("id", context.userId).maybeSingle();
+    const { data: profile } = await context.supabase
+      .from("profiles")
+      .select("org_id")
+      .eq("id", context.userId)
+      .maybeSingle();
     if (!profile?.org_id) throw new Error("No org");
     const { data: row, error } = await context.supabase
       .from("tasks")
@@ -41,7 +45,7 @@ export const createTask = createServerFn({ method: "POST" })
 
 export const updateTask = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     (d: {
       id: string;
       status?: Status;
@@ -79,4 +83,3 @@ export const updateTask = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
-

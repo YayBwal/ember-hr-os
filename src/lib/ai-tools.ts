@@ -172,14 +172,27 @@ export async function dispatchTool(
       const period = monthStart(args.period as string | undefined);
       const { data: rows, error } = await supabase
         .from("employee_kpis")
-        .select("kpi, task_completion, attendance, employee_id, employees(full_name, position, department)")
+        .select(
+          "kpi, task_completion, attendance, employee_id, employees(full_name, position, department)",
+        )
         .eq("period_month", period)
         .order("kpi", { ascending: dir === "lowest" })
         .limit(limit);
       if (error) return { result: { ok: false, error: error.message } };
-      type KpiRow = { name: string; position: string | null; department: string | null; kpi: number; task_completion: number; attendance: number };
+      type KpiRow = {
+        name: string;
+        position: string | null;
+        department: string | null;
+        kpi: number;
+        task_completion: number;
+        attendance: number;
+      };
       const list: KpiRow[] = (rows ?? []).map((r: Record<string, unknown>) => {
-        const emp = r.employees as { full_name?: string; position?: string; department?: string } | null;
+        const emp = r.employees as {
+          full_name?: string;
+          position?: string;
+          department?: string;
+        } | null;
         return {
           name: emp?.full_name ?? "—",
           position: emp?.position ?? null,
@@ -240,7 +253,17 @@ export async function dispatchTool(
         .order("total_mmk", { ascending: false })
         .limit(50);
       if (error) return { result: { ok: false, error: error.message } };
-      type PayRow = { name: string; position: string | null; base_mmk: number; performance_bonus_mmk: number; bonus_mmk: number; deduction_mmk: number; total_mmk: number; kpi: number; tasks_completed: number };
+      type PayRow = {
+        name: string;
+        position: string | null;
+        base_mmk: number;
+        performance_bonus_mmk: number;
+        bonus_mmk: number;
+        deduction_mmk: number;
+        total_mmk: number;
+        kpi: number;
+        tasks_completed: number;
+      };
       const rows: PayRow[] = (lines ?? []).map((l: Record<string, unknown>) => {
         const emp = l.employees as { full_name?: string; position?: string } | null;
         return {
@@ -309,11 +332,14 @@ export async function dispatchTool(
     }
 
     case "team_overview": {
-      const { data: teams, error } = await supabase
-        .from("teams")
-        .select("id, name, department");
+      const { data: teams, error } = await supabase.from("teams").select("id, name, department");
       if (error) return { result: { ok: false, error: error.message } };
-      const result: { name: string; department: string | null; members: number; avg_kpi: number }[] = [];
+      const result: {
+        name: string;
+        department: string | null;
+        members: number;
+        avg_kpi: number;
+      }[] = [];
       for (const t of teams ?? []) {
         const tid = (t as { id: string }).id;
         const { data: emps } = await supabase
@@ -324,7 +350,9 @@ export async function dispatchTool(
         const avg =
           list.length === 0
             ? 0
-            : Math.round(list.reduce((s, e) => s + Number(e.performance_score ?? 0), 0) / list.length);
+            : Math.round(
+                list.reduce((s, e) => s + Number(e.performance_score ?? 0), 0) / list.length,
+              );
         result.push({
           name: (t as { name: string }).name,
           department: (t as { department: string | null }).department,

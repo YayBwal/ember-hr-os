@@ -23,11 +23,18 @@ Deno.serve(async (req) => {
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (!authHeader)
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
 
     const { title, transcript } = (await req.json()) as { title?: string; transcript?: string };
     if (!transcript || transcript.trim().length < 20) {
-      return new Response(JSON.stringify({ error: "Transcript too short" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "Transcript too short" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     // user-scoped client (RLS as caller)
@@ -39,9 +46,15 @@ Deno.serve(async (req) => {
     // resolve org + employees for assignee guess
     const { data: profile } = await supabase.from("profiles").select("org_id").maybeSingle();
     if (!profile?.org_id) {
-      return new Response(JSON.stringify({ error: "No org" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ error: "No org" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
-    const { data: employees } = await supabase.from("employees").select("id, full_name").eq("org_id", profile.org_id);
+    const { data: employees } = await supabase
+      .from("employees")
+      .select("id, full_name")
+      .eq("org_id", profile.org_id);
 
     // create meeting in "transcribing" then "extracting" states for live indicator
     const { data: meeting } = await supabase

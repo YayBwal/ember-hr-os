@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 
 type Theme = "light" | "dark";
 
-const STORAGE_KEY = "mandai-theme";
+const STORAGE_KEY = "app-theme";
 
 function readTheme(): Theme {
   if (typeof window === "undefined") return "light";

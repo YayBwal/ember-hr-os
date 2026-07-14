@@ -7,7 +7,9 @@ export const listFeedbackEmployees = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("employees")
-      .select("id, full_name, department, position, employee_code, phone_number, telegram_chat_id, email")
+      .select(
+        "id, full_name, department, position, employee_code, phone_number, telegram_chat_id, email",
+      )
       .order("full_name");
     if (error) throw new Error(error.message);
     return data ?? [];
@@ -15,16 +17,22 @@ export const listFeedbackEmployees = createServerFn({ method: "GET" })
 
 export const upsertEmployeeDirectory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: {
-    id?: string;
-    full_name: string;
-    department: string;
-    employee_code: string;
-    phone_number?: string;
-    position?: string;
-  }) => d)
+  .validator(
+    (d: {
+      id?: string;
+      full_name: string;
+      department: string;
+      employee_code: string;
+      phone_number?: string;
+      position?: string;
+    }) => d,
+  )
   .handler(async ({ data, context }) => {
-    const { data: prof } = await context.supabase.from("profiles").select("org_id").eq("id", context.userId).maybeSingle();
+    const { data: prof } = await context.supabase
+      .from("profiles")
+      .select("org_id")
+      .eq("id", context.userId)
+      .maybeSingle();
     const org_id = prof?.org_id;
     if (!org_id) throw new Error("No organization");
 
@@ -67,7 +75,9 @@ export const listSurveys = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("surveys")
-      .select("id, title, description, status, created_at, survey_questions(id, question_text, question_type, sort_order)")
+      .select(
+        "id, title, description, status, created_at, survey_questions(id, question_text, question_type, sort_order)",
+      )
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return data ?? [];
@@ -75,18 +85,29 @@ export const listSurveys = createServerFn({ method: "GET" })
 
 export const createSurvey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: {
-    title: string;
-    description?: string;
-    questions: { question_text: string; question_type: "rating" | "multiple_choice" | "text" }[];
-  }) => d)
+  .validator(
+    (d: {
+      title: string;
+      description?: string;
+      questions: { question_text: string; question_type: "rating" | "multiple_choice" | "text" }[];
+    }) => d,
+  )
   .handler(async ({ data, context }) => {
-    const { data: prof } = await context.supabase.from("profiles").select("org_id").eq("id", context.userId).maybeSingle();
+    const { data: prof } = await context.supabase
+      .from("profiles")
+      .select("org_id")
+      .eq("id", context.userId)
+      .maybeSingle();
     const org_id = prof?.org_id;
     if (!org_id) throw new Error("No organization");
     const { data: s, error } = await context.supabase
       .from("surveys")
-      .insert({ org_id, title: data.title, description: data.description ?? null, created_by: context.userId })
+      .insert({
+        org_id,
+        title: data.title,
+        description: data.description ?? null,
+        created_by: context.userId,
+      })
       .select("id")
       .single();
     if (error) throw new Error(error.message);
@@ -105,16 +126,19 @@ export const createSurvey = createServerFn({ method: "POST" })
 
 export const setSurveyStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string; status: "draft" | "active" | "completed" }) => d)
+  .validator((d: { id: string; status: "draft" | "active" | "completed" }) => d)
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("surveys").update({ status: data.status }).eq("id", data.id);
+    const { error } = await context.supabase
+      .from("surveys")
+      .update({ status: data.status })
+      .eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
 
 export const deleteSurvey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => d)
+  .validator((d: { id: string }) => d)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("surveys").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
@@ -124,7 +148,7 @@ export const deleteSurvey = createServerFn({ method: "POST" })
 // ============ Telegram broadcast ============
 export const broadcastSurveyToTelegram = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { surveyId: string }) => d)
+  .validator((d: { surveyId: string }) => d)
   .handler(async ({ data, context }) => {
     const { tgSendMessage } = await import("./telegram.server");
     const { data: survey, error: sErr } = await context.supabase
@@ -161,7 +185,7 @@ export const broadcastSurveyToTelegram = createServerFn({ method: "POST" })
 // ============ Analytics & responses ============
 export const listResponses = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { surveyId?: string }) => d)
+  .validator((d: { surveyId?: string }) => d)
   .handler(async ({ data, context }) => {
     let q = context.supabase
       .from("feedback_responses")
@@ -188,7 +212,7 @@ export const listIncidentReports = createServerFn({ method: "GET" })
 
 export const updateIncidentStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string; status: "new" | "reviewing" | "resolved" | "dismissed" }) => d)
+  .validator((d: { id: string; status: "new" | "reviewing" | "resolved" | "dismissed" }) => d)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("employee_incident_reports")

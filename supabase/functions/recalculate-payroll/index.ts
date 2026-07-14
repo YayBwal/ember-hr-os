@@ -17,9 +17,13 @@ Deno.serve(async (req) => {
       });
 
     const { createClient } = await import("npm:@supabase/supabase-js@2");
-    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      {
+        global: { headers: { Authorization: authHeader } },
+      },
+    );
 
     const { data: profile } = await supabase.from("profiles").select("org_id").maybeSingle();
     if (!profile?.org_id)
@@ -111,9 +115,12 @@ Deno.serve(async (req) => {
       if (lErr) throw lErr;
     }
 
-    return new Response(JSON.stringify({ ok: true, run_id: runId, total_mmk: totalMmk, lines: lines.length }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ ok: true, run_id: runId, total_mmk: totalMmk, lines: lines.length }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     return new Response(JSON.stringify({ error: message }), {

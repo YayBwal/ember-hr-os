@@ -254,7 +254,7 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 -- =========================================================
--- DEMO SEED — one shared "Mandai Demo" org so any new signup
+-- DEMO SEED — one shared "Company Demo" org so any new signup
 -- that opts into demo data can join it. New signups by default
 -- create a fresh empty org via handle_new_user.
 -- We seed a "showcase" org with a marker id-friendly name.
@@ -264,28 +264,28 @@ DECLARE
   v_org UUID;
   e1 UUID; e2 UUID; e3 UUID; e4 UUID; e5 UUID; e6 UUID; e7 UUID; e8 UUID; e9 UUID; e10 UUID;
 BEGIN
-  INSERT INTO public.organizations(name) VALUES ('Mandai Demo Co.') RETURNING id INTO v_org;
+  INSERT INTO public.organizations(name) VALUES ('Company Demo Co.') RETURNING id INTO v_org;
 
   INSERT INTO public.employees(org_id, full_name, email, department, position, monthly_base_mmk, performance_score, attendance_pct, workload) VALUES
-    (v_org, 'Aung Min',       'aung@mandai.demo',   'HR',          'HR Lead',              2400000, 92.0, 98.0, 7) RETURNING id INTO e1;
+    (v_org, 'Aung Min',       'aung@company.demo',   'HR',          'HR Lead',              2400000, 92.0, 98.0, 7) RETURNING id INTO e1;
   INSERT INTO public.employees(org_id, full_name, email, department, position, monthly_base_mmk, performance_score, attendance_pct, workload) VALUES
-    (v_org, 'Hnin Wai',        'hnin@mandai.demo',   'HR',          'Recruiter',            1600000, 88.0, 96.0, 6) RETURNING id INTO e2;
+    (v_org, 'Hnin Wai',        'hnin@company.demo',   'HR',          'Recruiter',            1600000, 88.0, 96.0, 6) RETURNING id INTO e2;
   INSERT INTO public.employees(org_id, full_name, email, department, position, monthly_base_mmk, performance_score, attendance_pct, workload) VALUES
-    (v_org, 'Kyaw Zin',        'kyaw@mandai.demo',   'Operations',  'Ops Manager',          2800000, 90.0, 97.0, 8) RETURNING id INTO e3;
+    (v_org, 'Kyaw Zin',        'kyaw@company.demo',   'Operations',  'Ops Manager',          2800000, 90.0, 97.0, 8) RETURNING id INTO e3;
   INSERT INTO public.employees(org_id, full_name, email, department, position, monthly_base_mmk, performance_score, attendance_pct, workload) VALUES
-    (v_org, 'Su Mon',           'su@mandai.demo',     'Operations',  'Operations Analyst',   1800000, 85.0, 94.0, 7) RETURNING id INTO e4;
+    (v_org, 'Su Mon',           'su@company.demo',     'Operations',  'Operations Analyst',   1800000, 85.0, 94.0, 7) RETURNING id INTO e4;
   INSERT INTO public.employees(org_id, full_name, email, department, position, monthly_base_mmk, performance_score, attendance_pct, workload) VALUES
-    (v_org, 'Thiha Aung',       'thiha@mandai.demo',  'Engineering', 'Senior Engineer',      3200000, 94.0, 99.0, 9) RETURNING id INTO e5;
+    (v_org, 'Thiha Aung',       'thiha@company.demo',  'Engineering', 'Senior Engineer',      3200000, 94.0, 99.0, 9) RETURNING id INTO e5;
   INSERT INTO public.employees(org_id, full_name, email, department, position, monthly_base_mmk, performance_score, attendance_pct, workload) VALUES
-    (v_org, 'May Thu',          'may@mandai.demo',    'Engineering', 'Engineer',             2400000, 87.0, 95.0, 7) RETURNING id INTO e6;
+    (v_org, 'May Thu',          'may@company.demo',    'Engineering', 'Engineer',             2400000, 87.0, 95.0, 7) RETURNING id INTO e6;
   INSERT INTO public.employees(org_id, full_name, email, department, position, monthly_base_mmk, performance_score, attendance_pct, workload) VALUES
-    (v_org, 'Zarni Htet',       'zarni@mandai.demo',  'Finance',     'Finance Lead',         2600000, 91.0, 98.0, 6) RETURNING id INTO e7;
+    (v_org, 'Zarni Htet',       'zarni@company.demo',  'Finance',     'Finance Lead',         2600000, 91.0, 98.0, 6) RETURNING id INTO e7;
   INSERT INTO public.employees(org_id, full_name, email, department, position, monthly_base_mmk, performance_score, attendance_pct, workload) VALUES
-    (v_org, 'Phyo Phyo',        'phyo@mandai.demo',   'Finance',     'Payroll Specialist',   1700000, 86.0, 93.0, 5) RETURNING id INTO e8;
+    (v_org, 'Phyo Phyo',        'phyo@company.demo',   'Finance',     'Payroll Specialist',   1700000, 86.0, 93.0, 5) RETURNING id INTO e8;
   INSERT INTO public.employees(org_id, full_name, email, department, position, monthly_base_mmk, performance_score, attendance_pct, workload) VALUES
-    (v_org, 'Nay Lin',          'nay@mandai.demo',    'Admin',       'Office Manager',       1500000, 84.0, 96.0, 5) RETURNING id INTO e9;
+    (v_org, 'Nay Lin',          'nay@company.demo',    'Admin',       'Office Manager',       1500000, 84.0, 96.0, 5) RETURNING id INTO e9;
   INSERT INTO public.employees(org_id, full_name, email, department, position, monthly_base_mmk, performance_score, attendance_pct, workload) VALUES
-    (v_org, 'Ei Ei',             'ei@mandai.demo',     'Admin',       'Admin Assistant',      1200000, 82.0, 97.0, 4) RETURNING id INTO e10;
+    (v_org, 'Ei Ei',             'ei@company.demo',     'Admin',       'Admin Assistant',      1200000, 82.0, 97.0, 4) RETURNING id INTO e10;
 
   INSERT INTO public.candidates(org_id, full_name, email, role_applied, status, ai_match_score, notes) VALUES
     (v_org, 'Khin Maung', 'khin@apply.demo', 'Senior Engineer', 'interview', 88.0, 'Strong React/TS background'),

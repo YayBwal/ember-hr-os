@@ -27,7 +27,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { initials } from "@/lib/format";
 import { toast } from "sonner";
-import logoAsset from "@/assets/mandai-logo.png.asset.json";
+import logoAsset from "@/assets/app-logo.png.asset.json";
 const AssistantDock = lazy(() =>
   import("@/components/assistant-dock").then((m) => ({ default: m.AssistantDock })),
 );
@@ -128,12 +128,7 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
     return (
       <div className="min-h-screen w-full bg-background">
         <main className="min-h-screen">{children ?? <Outlet />}</main>
-        <FloatingAccount
-          role={role}
-          profile={profile}
-          org={org}
-          onSignOut={signOut}
-        />
+        <FloatingAccount role={role} profile={profile} org={org} onSignOut={signOut} />
       </div>
     );
   }
@@ -157,7 +152,6 @@ export function AppShell({ children }: { children?: React.ReactNode }) {
   );
 }
 
-
 function Sidebar({
   collapsed,
   onToggle,
@@ -180,11 +174,17 @@ function Sidebar({
     >
       <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-3">
         <Link to="/operations" className="flex items-center gap-2 px-1">
-          <img src={logoAsset.url} alt="Mandai" className="h-9 w-9 object-contain" />
-          {!collapsed && <span className="font-display text-base font-semibold tracking-tight">Mandai</span>}
+          <img src={logoAsset.url} alt="App" className="h-9 w-9 object-contain" />
+          {!collapsed && (
+            <span className="font-display text-base font-semibold tracking-tight">App</span>
+          )}
         </Link>
         <Button variant="ghost" size="icon" onClick={onToggle} className="h-7 w-7">
-          {collapsed ? <ChevronsRight className="h-3.5 w-3.5" /> : <ChevronsLeft className="h-3.5 w-3.5" />}
+          {collapsed ? (
+            <ChevronsRight className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronsLeft className="h-3.5 w-3.5" />
+          )}
         </Button>
       </div>
 
@@ -232,7 +232,9 @@ function Sidebar({
               </Avatar>
               {!collapsed && (
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-xs font-medium">{profile?.full_name ?? "Account"}</div>
+                  <div className="truncate text-xs font-medium">
+                    {profile?.full_name ?? "Account"}
+                  </div>
                   <div className="truncate text-[10px] text-muted-foreground">Admin</div>
                 </div>
               )}
@@ -250,9 +252,14 @@ function Sidebar({
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <div className="px-2 py-1.5"><ThemeToggle /></div>
+            <div className="px-2 py-1.5">
+              <ThemeToggle />
+            </div>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onSignOut} className="text-destructive focus:text-destructive">
+            <DropdownMenuItem
+              onClick={onSignOut}
+              className="text-destructive focus:text-destructive"
+            >
               <LogOut className="mr-2 h-4 w-4" /> Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -277,19 +284,26 @@ function FloatingAccount({
     <div className="fixed right-4 top-4 z-40">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" className="h-9 gap-2 rounded-full bg-background/80 px-2 backdrop-blur">
+          <Button
+            variant="outline"
+            className="h-9 gap-2 rounded-full bg-background/80 px-2 backdrop-blur"
+          >
             <Avatar className="h-7 w-7">
               <AvatarFallback className="bg-primary/10 text-primary text-xs">
                 {initials(profile?.full_name)}
               </AvatarFallback>
             </Avatar>
-            <span className="hidden text-sm font-medium sm:inline">{profile?.full_name ?? "Account"}</span>
+            <span className="hidden text-sm font-medium sm:inline">
+              {profile?.full_name ?? "Account"}
+            </span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel>
             <div className="font-medium">{profile?.full_name ?? "Member"}</div>
-            <div className="text-xs text-muted-foreground">{org?.name} · {role}</div>
+            <div className="text-xs text-muted-foreground">
+              {org?.name} · {role}
+            </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
@@ -298,7 +312,9 @@ function FloatingAccount({
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <div className="px-2 py-1.5"><ThemeToggle /></div>
+          <div className="px-2 py-1.5">
+            <ThemeToggle />
+          </div>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={onSignOut} className="text-destructive focus:text-destructive">
             <LogOut className="mr-2 h-4 w-4" /> Sign out
@@ -308,4 +324,3 @@ function FloatingAccount({
     </div>
   );
 }
-

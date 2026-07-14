@@ -8,8 +8,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -17,31 +29,61 @@ import { Loader2, Plus, Minus, RefreshCw, TrendingUp, History, Info } from "luci
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatMMK, formatMMKCompact } from "@/lib/format";
 import { useRealtimeInvalidate } from "@/hooks/use-realtime-invalidate";
-import { addBonus, addDeduction, runPayroll, promoteEmployee, type EmployeeLevel } from "@/lib/financial.functions";
-import { getKpiDashboard, setEmploymentType, setKpiEligibility, setKpiBonusOverride, type KpiRow } from "@/lib/kpi.functions";
+import {
+  addBonus,
+  addDeduction,
+  runPayroll,
+  promoteEmployee,
+  type EmployeeLevel,
+} from "@/lib/financial.functions";
+import {
+  getKpiDashboard,
+  setEmploymentType,
+  setKpiEligibility,
+  setKpiBonusOverride,
+  type KpiRow,
+} from "@/lib/kpi.functions";
 import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/_authenticated/financial")({
-  head: () => ({ meta: [{ title: "Financial · Mandai" }] }),
+  head: () => ({ meta: [{ title: "Financial · App" }] }),
   component: FinancialPage,
 });
 
 type Line = {
-  id: string; employee_id: string; base_mmk: number; performance_bonus_mmk: number;
-  bonus_mmk: number; deduction_mmk: number; overtime_mmk: number; total_mmk: number;
-  kpi_snapshot: number; tasks_completed: number;
+  id: string;
+  employee_id: string;
+  base_mmk: number;
+  performance_bonus_mmk: number;
+  bonus_mmk: number;
+  deduction_mmk: number;
+  overtime_mmk: number;
+  total_mmk: number;
+  kpi_snapshot: number;
+  tasks_completed: number;
 };
 type Emp = {
-  id: string; full_name: string; department: string; position: string;
-  monthly_base_mmk: number; level: EmployeeLevel; join_date: string | null;
+  id: string;
+  full_name: string;
+  department: string;
+  position: string;
+  monthly_base_mmk: number;
+  level: EmployeeLevel;
+  join_date: string | null;
   performance_score: number | null;
 };
 type Promotion = {
-  id: string; employee_id: string;
-  from_level: EmployeeLevel | null; to_level: EmployeeLevel;
-  from_base_mmk: number | null; to_base_mmk: number;
-  from_position: string | null; to_position: string;
-  effective_date: string; note: string | null; created_at: string;
+  id: string;
+  employee_id: string;
+  from_level: EmployeeLevel | null;
+  to_level: EmployeeLevel;
+  from_base_mmk: number | null;
+  to_base_mmk: number;
+  from_position: string | null;
+  to_position: string;
+  effective_date: string;
+  note: string | null;
+  created_at: string;
 };
 type Org = {
   id: string;
@@ -49,15 +91,33 @@ type Org = {
 };
 
 const LEVELS: EmployeeLevel[] = ["trainee", "junior", "senior", "lead"];
-const LEVEL_LABEL: Record<EmployeeLevel, string> = { trainee: "Trainee", junior: "Junior", mid: "Junior", senior: "Senior", lead: "Lead" };
+const LEVEL_LABEL: Record<EmployeeLevel, string> = {
+  trainee: "Trainee",
+  junior: "Junior",
+  mid: "Junior",
+  senior: "Senior",
+  lead: "Lead",
+};
 
 function bonusTier(kpi: number): string {
-  if (kpi >= 95) return "20%"; if (kpi >= 90) return "15%"; if (kpi >= 85) return "10%"; if (kpi >= 80) return "5%"; return "0%";
+  if (kpi >= 95) return "20%";
+  if (kpi >= 90) return "15%";
+  if (kpi >= 85) return "10%";
+  if (kpi >= 80) return "5%";
+  return "0%";
 }
 
 function FinancialPage() {
   useRealtimeInvalidate(
-    ["payroll_lines", "payroll_runs", "bonuses", "deductions", "employees", "employee_kpis", "employee_promotions"],
+    [
+      "payroll_lines",
+      "payroll_runs",
+      "bonuses",
+      "deductions",
+      "employees",
+      "employee_kpis",
+      "employee_promotions",
+    ],
     ["payroll_lines", "payroll_runs", "employees_fin", "promotions", "org_bands"],
   );
 
@@ -67,7 +127,9 @@ function FinancialPage() {
         <div>
           <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary">Financial</div>
           <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">Compensation</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Run payroll, promote employees, and track salary history.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Run payroll, promote employees, and track salary history.
+          </p>
         </div>
 
         <Tabs defaultValue="payroll" className="mt-6">
@@ -76,9 +138,15 @@ function FinancialPage() {
             <TabsTrigger value="promotions">Promotions &amp; Demotions</TabsTrigger>
             <TabsTrigger value="kpi">KPI Calculation</TabsTrigger>
           </TabsList>
-          <TabsContent value="payroll" className="mt-4"><PayrollTab /></TabsContent>
-          <TabsContent value="promotions" className="mt-4"><PromotionsTab /></TabsContent>
-          <TabsContent value="kpi" className="mt-4"><KpiTab /></TabsContent>
+          <TabsContent value="payroll" className="mt-4">
+            <PayrollTab />
+          </TabsContent>
+          <TabsContent value="promotions" className="mt-4">
+            <PromotionsTab />
+          </TabsContent>
+          <TabsContent value="kpi" className="mt-4">
+            <KpiTab />
+          </TabsContent>
         </Tabs>
       </div>
     </AppShell>
@@ -103,15 +171,24 @@ function PayrollTab() {
   const { data: employees } = useQuery({
     queryKey: ["employees_fin"],
     queryFn: async () => {
-      const { data } = await supabase.from("employees")
-        .select("id,full_name,department,position,monthly_base_mmk,level,join_date,performance_score");
+      const { data } = await supabase
+        .from("employees")
+        .select(
+          "id,full_name,department,position,monthly_base_mmk,level,join_date,performance_score",
+        );
       return (data ?? []) as Emp[];
     },
   });
   const { data: run, isLoading: runLoading } = useQuery({
     queryKey: ["payroll_runs", period],
     queryFn: async () => {
-      const { data } = await supabase.from("payroll_runs").select("id,period_month,total_mmk,last_recomputed_at").eq("period_month", period).order("last_recomputed_at", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
+      const { data } = await supabase
+        .from("payroll_runs")
+        .select("id,period_month,total_mmk,last_recomputed_at")
+        .eq("period_month", period)
+        .order("last_recomputed_at", { ascending: false, nullsFirst: false })
+        .limit(1)
+        .maybeSingle();
       return data;
     },
   });
@@ -119,15 +196,27 @@ function PayrollTab() {
     queryKey: ["payroll_lines", period, run?.id],
     enabled: !!run?.id,
     queryFn: async () => {
-      const { data } = await supabase.from("payroll_lines").select("id, employee_id, base_mmk, performance_bonus_mmk, bonus_mmk, deduction_mmk, overtime_mmk, total_mmk, kpi_snapshot, tasks_completed").eq("run_id", run!.id);
+      const { data } = await supabase
+        .from("payroll_lines")
+        .select(
+          "id, employee_id, base_mmk, performance_bonus_mmk, bonus_mmk, deduction_mmk, overtime_mmk, total_mmk, kpi_snapshot, tasks_completed",
+        )
+        .eq("run_id", run!.id);
       return (data ?? []) as Line[];
     },
   });
   const { data: overrides } = useQuery({
     queryKey: ["kpi_overrides", period],
     queryFn: async () => {
-      const { data } = await supabase.from("kpi_overrides").select("employee_id,bonus_override_mmk,note").eq("period_month", period);
-      return (data ?? []) as Array<{ employee_id: string; bonus_override_mmk: number | null; note: string | null }>;
+      const { data } = await supabase
+        .from("kpi_overrides")
+        .select("employee_id,bonus_override_mmk,note")
+        .eq("period_month", period);
+      return (data ?? []) as Array<{
+        employee_id: string;
+        bonus_override_mmk: number | null;
+        note: string | null;
+      }>;
     },
   });
   const overrideFor = (id: string) => overrides?.find((o) => o.employee_id === id);
@@ -148,133 +237,226 @@ function PayrollTab() {
   const submitDialog = async () => {
     if (!dialog) return;
     const n = Number(amount);
-    if (!n || n <= 0) { toast.error("Enter an amount"); return; }
+    if (!n || n <= 0) {
+      toast.error("Enter an amount");
+      return;
+    }
     try {
-      if (dialog.kind === "bonus") await bonusFn({ data: { employeeId: dialog.emp.id, amountMmk: n, reason, periodMonth: period } });
-      else await dedFn({ data: { employeeId: dialog.emp.id, amountMmk: n, reason, periodMonth: period } });
+      if (dialog.kind === "bonus")
+        await bonusFn({
+          data: { employeeId: dialog.emp.id, amountMmk: n, reason, periodMonth: period },
+        });
+      else
+        await dedFn({
+          data: { employeeId: dialog.emp.id, amountMmk: n, reason, periodMonth: period },
+        });
       toast.success(`${dialog.kind} added`);
-      setDialog(null); setAmount(""); setReason("");
+      setDialog(null);
+      setAmount("");
+      setReason("");
       qc.invalidateQueries({ queryKey: ["payroll_lines"] });
-    } catch (e) { toast.error((e as Error).message); }
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   };
 
-  const lastRecomputed = run?.last_recomputed_at ? new Date(run.last_recomputed_at as string) : null;
+  const lastRecomputed = run?.last_recomputed_at
+    ? new Date(run.last_recomputed_at as string)
+    : null;
 
   return (
     <TooltipProvider delayDuration={150}>
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <Label className="text-xs">Period</Label>
-            <Input type="month" value={periodInput} onChange={(e) => setPeriodInput(e.target.value)} className="h-9 w-[160px]" />
-            {lastRecomputed && (
-              <Badge variant="outline" className="text-[10px] font-normal">
-                Last recomputed: {lastRecomputed.toLocaleString()}
-              </Badge>
-            )}
+      <div>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <Label className="text-xs">Period</Label>
+              <Input
+                type="month"
+                value={periodInput}
+                onChange={(e) => setPeriodInput(e.target.value)}
+                className="h-9 w-[160px]"
+              />
+              {lastRecomputed && (
+                <Badge variant="outline" className="text-[10px] font-normal">
+                  Last recomputed: {lastRecomputed.toLocaleString()}
+                </Badge>
+              )}
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Total{" "}
+              <span className="font-medium text-foreground">
+                {formatMMKCompact(run?.total_mmk ?? 0)}
+              </span>
+              . Payroll is finalized only when you click{" "}
+              <span className="font-medium text-foreground">Recompute</span>. Live KPI and
+              attendance changes flow into KPI Calculation immediately.
+            </p>
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Total <span className="font-medium text-foreground">{formatMMKCompact(run?.total_mmk ?? 0)}</span>.
-            Payroll is finalized only when you click <span className="font-medium text-foreground">Recompute</span>. Live KPI and attendance changes flow into KPI Calculation immediately.
-          </p>
+          <Button onClick={() => runMut.mutate()} disabled={runMut.isPending}>
+            {runMut.isPending ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="mr-2 h-4 w-4" />
+            )}
+            Recompute payroll
+          </Button>
         </div>
-        <Button onClick={() => runMut.mutate()} disabled={runMut.isPending}>
-          {runMut.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-          Recompute payroll
-        </Button>
-      </div>
 
-      {!run && !runLoading && (
-        <div className="mt-4 rounded-xl border border-dashed border-border bg-muted/30 p-4 text-sm text-muted-foreground">
-          Payroll has not been computed for this period. Click <span className="font-medium text-foreground">Recompute Payroll</span> to generate results.
-        </div>
-      )}
+        {!run && !runLoading && (
+          <div className="mt-4 rounded-xl border border-dashed border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+            Payroll has not been computed for this period. Click{" "}
+            <span className="font-medium text-foreground">Recompute Payroll</span> to generate
+            results.
+          </div>
+        )}
 
-      <div className="mt-4 overflow-x-auto rounded-xl border border-border bg-card">
-        <table className="w-full text-xs">
-          <thead className="bg-muted/40 text-[10px] uppercase tracking-wider text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2 text-left font-medium">Employee</th>
-              <th className="px-3 py-2 text-right font-medium">Base</th>
-              <th className="px-3 py-2 text-center font-medium">KPI</th>
-              <th className="px-3 py-2 text-right font-medium whitespace-nowrap">KPI Bonus</th>
-              <th className="px-3 py-2 text-right font-medium whitespace-nowrap">Extra Bonus</th>
-              <th className="px-3 py-2 text-right font-medium">Overtime</th>
-              <th className="px-3 py-2 text-right font-medium">Deductions</th>
-              <th className="px-3 py-2 text-right font-medium">Final</th>
-              <th className="px-3 py-2 w-16"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {(employees ?? []).map((e) => {
-              const l = lineFor(e.id);
-              const ov = overrideFor(e.id);
-              const isOverride = ov?.bonus_override_mmk != null;
-              const tier = bonusTier(Number(l?.kpi_snapshot ?? 0));
-              const bonusTip = isOverride
-                ? `Manually adjusted by HR${ov?.note ? ` · ${ov.note}` : ""}`
-                : `Auto-generated from KPI tier (${tier})`;
-              return (
-                <tr key={e.id} className="border-t border-border align-middle">
-                  <td className="px-3 py-2 align-middle">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-medium leading-tight whitespace-nowrap">{e.full_name}</span>
-                      <Badge variant="secondary" className="text-[9px] leading-none px-1.5 py-0.5">{LEVEL_LABEL[e.level]}</Badge>
-                    </div>
-                    <div className="text-[10px] text-muted-foreground truncate">{e.position} · {e.department}</div>
-                  </td>
-                  <td className="px-3 py-2 text-right align-middle tabular-nums whitespace-nowrap">{formatMMKCompact(l?.base_mmk ?? e.monthly_base_mmk)}</td>
-                  <td className="px-3 py-2 text-center align-middle">
-                    <div className="flex flex-col items-center leading-tight">
-                      <span className="font-medium tabular-nums">{Number(l?.kpi_snapshot ?? 0).toFixed(1)}</span>
-                      <span className={`text-[9px] mt-0.5 ${tier === "0%" ? "text-muted-foreground" : "text-emerald-600 dark:text-emerald-400"}`}>
-                        {tier === "0%" ? "No tier" : `Tier ${tier}`}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 text-right align-middle text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="inline-flex items-center justify-end gap-1 cursor-help tabular-nums">
-                          +{formatMMKCompact(l?.performance_bonus_mmk ?? 0)}
-                          <Info className="h-3 w-3 opacity-60 shrink-0" />
-                          {isOverride && <Badge variant="secondary" className="ml-1 text-[9px] leading-none px-1 py-0.5">manual</Badge>}
+        <div className="mt-4 overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-xs">
+            <thead className="bg-muted/40 text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="px-3 py-2 text-left font-medium">Employee</th>
+                <th className="px-3 py-2 text-right font-medium">Base</th>
+                <th className="px-3 py-2 text-center font-medium">KPI</th>
+                <th className="px-3 py-2 text-right font-medium whitespace-nowrap">KPI Bonus</th>
+                <th className="px-3 py-2 text-right font-medium whitespace-nowrap">Extra Bonus</th>
+                <th className="px-3 py-2 text-right font-medium">Overtime</th>
+                <th className="px-3 py-2 text-right font-medium">Deductions</th>
+                <th className="px-3 py-2 text-right font-medium">Final</th>
+                <th className="px-3 py-2 w-16"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {(employees ?? []).map((e) => {
+                const l = lineFor(e.id);
+                const ov = overrideFor(e.id);
+                const isOverride = ov?.bonus_override_mmk != null;
+                const tier = bonusTier(Number(l?.kpi_snapshot ?? 0));
+                const bonusTip = isOverride
+                  ? `Manually adjusted by HR${ov?.note ? ` · ${ov.note}` : ""}`
+                  : `Auto-generated from KPI tier (${tier})`;
+                return (
+                  <tr key={e.id} className="border-t border-border align-middle">
+                    <td className="px-3 py-2 align-middle">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-medium leading-tight whitespace-nowrap">
+                          {e.full_name}
                         </span>
-                      </TooltipTrigger>
-                      <TooltipContent>{bonusTip}</TooltipContent>
-                    </Tooltip>
-                  </td>
-                  <td className="px-3 py-2 text-right align-middle tabular-nums whitespace-nowrap text-emerald-600 dark:text-emerald-400">+{formatMMKCompact(l?.bonus_mmk ?? 0)}</td>
-                  <td className="px-3 py-2 text-right align-middle tabular-nums whitespace-nowrap text-emerald-600 dark:text-emerald-400">+{formatMMKCompact(l?.overtime_mmk ?? 0)}</td>
-                  <td className="px-3 py-2 text-right align-middle tabular-nums whitespace-nowrap text-destructive">-{formatMMKCompact(l?.deduction_mmk ?? 0)}</td>
-                  <td className="px-3 py-2 text-right align-middle font-semibold tabular-nums whitespace-nowrap">{formatMMK(l?.total_mmk ?? e.monthly_base_mmk)}</td>
+                        <Badge
+                          variant="secondary"
+                          className="text-[9px] leading-none px-1.5 py-0.5"
+                        >
+                          {LEVEL_LABEL[e.level]}
+                        </Badge>
+                      </div>
+                      <div className="text-[10px] text-muted-foreground truncate">
+                        {e.position} · {e.department}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 text-right align-middle tabular-nums whitespace-nowrap">
+                      {formatMMKCompact(l?.base_mmk ?? e.monthly_base_mmk)}
+                    </td>
+                    <td className="px-3 py-2 text-center align-middle">
+                      <div className="flex flex-col items-center leading-tight">
+                        <span className="font-medium tabular-nums">
+                          {Number(l?.kpi_snapshot ?? 0).toFixed(1)}
+                        </span>
+                        <span
+                          className={`text-[9px] mt-0.5 ${tier === "0%" ? "text-muted-foreground" : "text-emerald-600 dark:text-emerald-400"}`}
+                        >
+                          {tier === "0%" ? "No tier" : `Tier ${tier}`}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 text-right align-middle text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="inline-flex items-center justify-end gap-1 cursor-help tabular-nums">
+                            +{formatMMKCompact(l?.performance_bonus_mmk ?? 0)}
+                            <Info className="h-3 w-3 opacity-60 shrink-0" />
+                            {isOverride && (
+                              <Badge
+                                variant="secondary"
+                                className="ml-1 text-[9px] leading-none px-1 py-0.5"
+                              >
+                                manual
+                              </Badge>
+                            )}
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent>{bonusTip}</TooltipContent>
+                      </Tooltip>
+                    </td>
+                    <td className="px-3 py-2 text-right align-middle tabular-nums whitespace-nowrap text-emerald-600 dark:text-emerald-400">
+                      +{formatMMKCompact(l?.bonus_mmk ?? 0)}
+                    </td>
+                    <td className="px-3 py-2 text-right align-middle tabular-nums whitespace-nowrap text-emerald-600 dark:text-emerald-400">
+                      +{formatMMKCompact(l?.overtime_mmk ?? 0)}
+                    </td>
+                    <td className="px-3 py-2 text-right align-middle tabular-nums whitespace-nowrap text-destructive">
+                      -{formatMMKCompact(l?.deduction_mmk ?? 0)}
+                    </td>
+                    <td className="px-3 py-2 text-right align-middle font-semibold tabular-nums whitespace-nowrap">
+                      {formatMMK(l?.total_mmk ?? e.monthly_base_mmk)}
+                    </td>
 
-                  <td className="px-2 py-2 text-right align-middle">
-                    <div className="inline-flex items-center gap-0.5">
-                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setDialog({ kind: "bonus", emp: e })}><Plus className="h-3 w-3" /></Button>
-                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => setDialog({ kind: "deduction", emp: e })}><Minus className="h-3 w-3" /></Button>
-                    </div>
+                    <td className="px-2 py-2 text-right align-middle">
+                      <div className="inline-flex items-center gap-0.5">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-6 w-6 p-0"
+                          onClick={() => setDialog({ kind: "bonus", emp: e })}
+                        >
+                          <Plus className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-6 w-6 p-0"
+                          onClick={() => setDialog({ kind: "deduction", emp: e })}
+                        >
+                          <Minus className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+              {(employees?.length ?? 0) === 0 && (
+                <tr>
+                  <td colSpan={9} className="px-4 py-10 text-center text-xs text-muted-foreground">
+                    No employees.
                   </td>
                 </tr>
-              );
-            })}
-            {(employees?.length ?? 0) === 0 && <tr><td colSpan={9} className="px-4 py-10 text-center text-xs text-muted-foreground">No employees.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+              )}
+            </tbody>
+          </table>
+        </div>
 
-      <Dialog open={!!dialog} onOpenChange={(o) => !o && setDialog(null)}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>{dialog?.kind === "bonus" ? "Add bonus" : "Add deduction"} · {dialog?.emp.full_name}</DialogTitle></DialogHeader>
-          <div className="space-y-3">
-            <div><Label>Amount (MMK)</Label><Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
-            <div><Label>Reason</Label><Input value={reason} onChange={(e) => setReason(e.target.value)} /></div>
-          </div>
-          <DialogFooter><Button onClick={submitDialog}>Save</Button></DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+        <Dialog open={!!dialog} onOpenChange={(o) => !o && setDialog(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {dialog?.kind === "bonus" ? "Add bonus" : "Add deduction"} · {dialog?.emp.full_name}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              <div>
+                <Label>Amount (MMK)</Label>
+                <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              </div>
+              <div>
+                <Label>Reason</Label>
+                <Input value={reason} onChange={(e) => setReason(e.target.value)} />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={submitDialog}>Save</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
     </TooltipProvider>
   );
 }
@@ -289,8 +471,11 @@ function PromotionsTab() {
   const { data: employees } = useQuery({
     queryKey: ["employees_fin"],
     queryFn: async () => {
-      const { data } = await supabase.from("employees")
-        .select("id,full_name,department,position,monthly_base_mmk,level,join_date,performance_score");
+      const { data } = await supabase
+        .from("employees")
+        .select(
+          "id,full_name,department,position,monthly_base_mmk,level,join_date,performance_score",
+        );
       return (data ?? []) as Emp[];
     },
   });
@@ -298,8 +483,10 @@ function PromotionsTab() {
   const { data: promotions } = useQuery({
     queryKey: ["promotions"],
     queryFn: async () => {
-      const { data } = await supabase.from("employee_promotions")
-        .select("*").order("effective_date", { ascending: false });
+      const { data } = await supabase
+        .from("employee_promotions")
+        .select("*")
+        .order("effective_date", { ascending: false });
       return (data ?? []) as Promotion[];
     },
   });
@@ -328,7 +515,9 @@ function PromotionsTab() {
     const inMonth = (promotions ?? []).filter((p) => new Date(p.effective_date) >= mStart);
     const promotionsQ = inQuarter.filter((p) => dir(p) > 0).length;
     const demotionsQ = inQuarter.filter((p) => dir(p) < 0).length;
-    let netDelta = 0, uplift = 0, savings = 0;
+    let netDelta = 0,
+      uplift = 0,
+      savings = 0;
     for (const p of inMonth) {
       const d = p.to_base_mmk - (p.from_base_mmk ?? 0);
       netDelta += d;
@@ -338,43 +527,63 @@ function PromotionsTab() {
     return { promotionsQ, demotionsQ, netDelta, uplift, savings };
   }, [promotions]);
 
-
   return (
     <div>
       {/* Promotion / Demotion tracking */}
       <div>
-        <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Promotion / Demotion tracking</div>
+        <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+          Promotion / Demotion tracking
+        </div>
         <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">Promotions this quarter</div>
-            <div className="mt-1 flex items-center gap-2 text-2xl font-semibold"><TrendingUp className="h-5 w-5 text-primary" />{stats.promotionsQ}</div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">
+              Promotions this quarter
+            </div>
+            <div className="mt-1 flex items-center gap-2 text-2xl font-semibold">
+              <TrendingUp className="h-5 w-5 text-primary" />
+              {stats.promotionsQ}
+            </div>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">Demotions this quarter</div>
-            <div className="mt-1 flex items-center gap-2 text-2xl font-semibold"><Minus className="h-5 w-5 text-muted-foreground" />{stats.demotionsQ}</div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">
+              Demotions this quarter
+            </div>
+            <div className="mt-1 flex items-center gap-2 text-2xl font-semibold">
+              <Minus className="h-5 w-5 text-muted-foreground" />
+              {stats.demotionsQ}
+            </div>
           </div>
         </div>
       </div>
 
       {/* Financial impact tracking */}
       <div className="mt-5">
-        <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Financial impact tracking</div>
+        <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+          Financial impact tracking
+        </div>
         <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">Net salary delta (this month)</div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">
+              Net salary delta (this month)
+            </div>
             <div className="mt-1 text-2xl font-semibold">{formatMMKCompact(stats.netDelta)}</div>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">Promotion uplift (this month)</div>
-            <div className="mt-1 text-2xl font-semibold text-primary">{formatMMKCompact(stats.uplift)}</div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">
+              Promotion uplift (this month)
+            </div>
+            <div className="mt-1 text-2xl font-semibold text-primary">
+              {formatMMKCompact(stats.uplift)}
+            </div>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">Demotion savings (this month)</div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">
+              Demotion savings (this month)
+            </div>
             <div className="mt-1 text-2xl font-semibold">{formatMMKCompact(stats.savings)}</div>
           </div>
         </div>
       </div>
-
 
       {/* Employees table */}
       <div className="mt-4 overflow-x-auto rounded-xl border border-border bg-card">
@@ -397,15 +606,25 @@ function PromotionsTab() {
                   <tr key={e.id} className="border-t border-border">
                     <td className="px-4 py-3">
                       <div className="font-medium">{e.full_name}</div>
-                      <div className="text-xs text-muted-foreground">{e.position} · {e.department}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {e.position} · {e.department}
+                      </div>
                     </td>
-                    <td className="px-4 py-3"><Badge variant="secondary">{LEVEL_LABEL[e.level]}</Badge></td>
-                    <td className="px-4 py-3 text-right font-medium">{formatMMK(e.monthly_base_mmk)}</td>
+                    <td className="px-4 py-3">
+                      <Badge variant="secondary">{LEVEL_LABEL[e.level]}</Badge>
+                    </td>
+                    <td className="px-4 py-3 text-right font-medium">
+                      {formatMMK(e.monthly_base_mmk)}
+                    </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">
                       {last ? new Date(last.effective_date).toLocaleDateString() : "—"}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Button size="sm" variant="ghost" onClick={() => setExpanded(open ? null : e.id)}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setExpanded(open ? null : e.id)}
+                      >
                         <History className="mr-1 h-3 w-3" /> History
                       </Button>
                       <Button size="sm" onClick={() => setPromoting(e)}>
@@ -421,22 +640,42 @@ function PromotionsTab() {
                         ) : (
                           <ul className="space-y-1 text-xs">
                             {historyFor(e.id).map((p) => {
-                              const diff = p.from_level ? LEVELS.indexOf(p.to_level) - LEVELS.indexOf(p.from_level) : 0;
-                              const kind = diff > 0 ? "Promotion" : diff < 0 ? "Demotion" : "Lateral";
+                              const diff = p.from_level
+                                ? LEVELS.indexOf(p.to_level) - LEVELS.indexOf(p.from_level)
+                                : 0;
+                              const kind =
+                                diff > 0 ? "Promotion" : diff < 0 ? "Demotion" : "Lateral";
                               return (
-                              <li key={p.id} className="flex flex-wrap items-center gap-2">
-                                <span className="text-muted-foreground">{new Date(p.effective_date).toLocaleDateString()}</span>
-                                <Badge variant={diff < 0 ? "outline" : "secondary"} className="text-[10px]">{kind}</Badge>
-                                <Badge variant="outline" className="text-[10px]">
-                                  {p.from_level ? `${LEVEL_LABEL[p.from_level]} → ` : ""}{LEVEL_LABEL[p.to_level]}
-                                </Badge>
-                                <span>{p.from_position ? `${p.from_position} → ` : ""}{p.to_position}</span>
-                                <span className="text-muted-foreground">
-                                  {p.from_base_mmk != null ? `${formatMMKCompact(p.from_base_mmk)} → ` : ""}
-                                  <span className="font-medium text-foreground">{formatMMKCompact(p.to_base_mmk)}</span>
-                                </span>
-                                {p.note && <span className="text-muted-foreground italic">· {p.note}</span>}
-                              </li>
+                                <li key={p.id} className="flex flex-wrap items-center gap-2">
+                                  <span className="text-muted-foreground">
+                                    {new Date(p.effective_date).toLocaleDateString()}
+                                  </span>
+                                  <Badge
+                                    variant={diff < 0 ? "outline" : "secondary"}
+                                    className="text-[10px]"
+                                  >
+                                    {kind}
+                                  </Badge>
+                                  <Badge variant="outline" className="text-[10px]">
+                                    {p.from_level ? `${LEVEL_LABEL[p.from_level]} → ` : ""}
+                                    {LEVEL_LABEL[p.to_level]}
+                                  </Badge>
+                                  <span>
+                                    {p.from_position ? `${p.from_position} → ` : ""}
+                                    {p.to_position}
+                                  </span>
+                                  <span className="text-muted-foreground">
+                                    {p.from_base_mmk != null
+                                      ? `${formatMMKCompact(p.from_base_mmk)} → `
+                                      : ""}
+                                    <span className="font-medium text-foreground">
+                                      {formatMMKCompact(p.to_base_mmk)}
+                                    </span>
+                                  </span>
+                                  {p.note && (
+                                    <span className="text-muted-foreground italic">· {p.note}</span>
+                                  )}
+                                </li>
                               );
                             })}
                           </ul>
@@ -447,7 +686,13 @@ function PromotionsTab() {
                 </Fragment>
               );
             })}
-            {(employees?.length ?? 0) === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-sm text-muted-foreground">No employees.</td></tr>}
+            {(employees?.length ?? 0) === 0 && (
+              <tr>
+                <td colSpan={5} className="px-4 py-10 text-center text-sm text-muted-foreground">
+                  No employees.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
@@ -466,7 +711,11 @@ function PromotionsTab() {
 /* ---------------- Promote dialog ---------------- */
 
 function PromoteDialog({
-  emp, bands, onClose, qc, promote,
+  emp,
+  bands,
+  onClose,
+  qc,
+  promote,
 }: {
   emp: Emp | null;
   bands: Record<EmployeeLevel, { min: number; max: number }> | null;
@@ -524,13 +773,22 @@ function PromoteDialog({
   }, [level, bands, emp]);
 
   const mut = useMutation({
-    mutationFn: async (vars: { employeeId: string; toLevel: EmployeeLevel; toPosition: string; toBaseMmk: number; note: string }) =>
-      promote({ data: vars }),
+    mutationFn: async (vars: {
+      employeeId: string;
+      toLevel: EmployeeLevel;
+      toPosition: string;
+      toBaseMmk: number;
+      note: string;
+    }) => promote({ data: vars }),
     onMutate: async (vars) => {
       await qc.cancelQueries({ queryKey: ["employees_fin"] });
       const prevEmps = qc.getQueryData<Emp[]>(["employees_fin"]);
       qc.setQueryData<Emp[]>(["employees_fin"], (old) =>
-        (old ?? []).map((e) => e.id === vars.employeeId ? { ...e, level: vars.toLevel, monthly_base_mmk: vars.toBaseMmk } : e),
+        (old ?? []).map((e) =>
+          e.id === vars.employeeId
+            ? { ...e, level: vars.toLevel, monthly_base_mmk: vars.toBaseMmk }
+            : e,
+        ),
       );
       return { prevEmps };
     },
@@ -560,10 +818,14 @@ function PromoteDialog({
   let salaryError: string | null = null;
   if (!positiveSalary) salaryError = "Salary required";
   else if (band) {
-    if (isPromotion && belowMin) salaryError = `Promotion salary must be ≥ ${LEVEL_LABEL[level]} minimum (${formatMMKCompact(band.min)})`;
-    else if (isPromotion && aboveMax) salaryError = `Above ${LEVEL_LABEL[level]} maximum (${formatMMKCompact(band.max)})`;
-    else if (isDemotion && aboveMax) salaryError = `Demotion salary must be ≤ ${LEVEL_LABEL[level]} maximum (${formatMMKCompact(band.max)})`;
-    else if (isDemotion && belowMin) salaryError = `Below ${LEVEL_LABEL[level]} minimum (${formatMMKCompact(band.min)})`;
+    if (isPromotion && belowMin)
+      salaryError = `Promotion salary must be ≥ ${LEVEL_LABEL[level]} minimum (${formatMMKCompact(band.min)})`;
+    else if (isPromotion && aboveMax)
+      salaryError = `Above ${LEVEL_LABEL[level]} maximum (${formatMMKCompact(band.max)})`;
+    else if (isDemotion && aboveMax)
+      salaryError = `Demotion salary must be ≤ ${LEVEL_LABEL[level]} maximum (${formatMMKCompact(band.max)})`;
+    else if (isDemotion && belowMin)
+      salaryError = `Below ${LEVEL_LABEL[level]} minimum (${formatMMKCompact(band.min)})`;
   }
 
   const sameLevel = direction === 0;
@@ -591,13 +853,20 @@ function PromoteDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             Adjust Level — {emp.full_name}
-            {isPromotion && <Badge className="bg-primary/15 text-primary hover:bg-primary/15">Promotion</Badge>}
+            {isPromotion && (
+              <Badge className="bg-primary/15 text-primary hover:bg-primary/15">Promotion</Badge>
+            )}
             {isDemotion && <Badge variant="outline">Demotion</Badge>}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-            Current <Badge variant="secondary" className="mx-1">{LEVEL_LABEL[emp.level]}</Badge> · {emp.position} · <span className="font-medium text-foreground">{formatMMK(emp.monthly_base_mmk)}</span>
+            Current{" "}
+            <Badge variant="secondary" className="mx-1">
+              {LEVEL_LABEL[emp.level]}
+            </Badge>{" "}
+            · {emp.position} ·{" "}
+            <span className="font-medium text-foreground">{formatMMK(emp.monthly_base_mmk)}</span>
           </div>
 
           <div>
@@ -607,7 +876,10 @@ function PromoteDialog({
                 <button
                   key={l}
                   type="button"
-                  onClick={() => { manuallyEdited.current = false; setLevel(l); }}
+                  onClick={() => {
+                    manuallyEdited.current = false;
+                    setLevel(l);
+                  }}
                   className={`rounded px-2 py-1.5 text-xs font-medium transition ${level === l ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 >
                   {LEVEL_LABEL[l]}
@@ -615,21 +887,34 @@ function PromoteDialog({
               ))}
             </div>
             {sameLevel && (
-              <div className="mt-1 text-xs text-muted-foreground">Pick a different level to record a promotion or demotion.</div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                Pick a different level to record a promotion or demotion.
+              </div>
             )}
           </div>
 
           <div>
-            <Label className="text-xs">Target Position <span className="text-destructive">*</span></Label>
-            <Input value={position} onChange={(e) => setPosition(e.target.value)} placeholder="e.g. Senior Engineer" />
+            <Label className="text-xs">
+              Target Position <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              value={position}
+              onChange={(e) => setPosition(e.target.value)}
+              placeholder="e.g. Senior Engineer"
+            />
           </div>
 
           <div>
-            <Label className="text-xs">Target Salary (MMK) <span className="text-destructive">*</span></Label>
+            <Label className="text-xs">
+              Target Salary (MMK) <span className="text-destructive">*</span>
+            </Label>
             <Input
               type="number"
               value={salary}
-              onChange={(e) => { manuallyEdited.current = true; setSalary(e.target.value); }}
+              onChange={(e) => {
+                manuallyEdited.current = true;
+                setSalary(e.target.value);
+              }}
             />
             {salaryError ? (
               <div className="mt-1 text-xs text-destructive">{salaryError}</div>
@@ -638,22 +923,30 @@ function PromoteDialog({
                 Band: {formatMMKCompact(band.min)} – {formatMMKCompact(band.max)}
               </div>
             ) : (
-              <div className="mt-1 text-xs text-muted-foreground">No salary band configured for {LEVEL_LABEL[level]}.</div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                No salary band configured for {LEVEL_LABEL[level]}.
+              </div>
             )}
           </div>
 
           <div>
-            <Label className="text-xs">Reason / Justification <span className="text-destructive">*</span></Label>
+            <Label className="text-xs">
+              Reason / Justification <span className="text-destructive">*</span>
+            </Label>
             <Textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               rows={2}
-              placeholder={isDemotion ? "Justification for this demotion" : "Justification for this promotion"}
+              placeholder={
+                isDemotion ? "Justification for this demotion" : "Justification for this promotion"
+              }
             />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
           <Button onClick={save} disabled={!canSave}>
             {mut.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save
           </Button>
@@ -670,7 +963,8 @@ function KpiTab() {
   const setType = useServerFn(setEmploymentType);
 
   const [period, setPeriod] = useState<string>(() => {
-    const d = new Date(); d.setUTCDate(1);
+    const d = new Date();
+    d.setUTCDate(1);
     return d.toISOString().slice(0, 7); // YYYY-MM
   });
   const [search, setSearch] = useState("");
@@ -692,7 +986,9 @@ function KpiTab() {
       await qc.cancelQueries({ queryKey: ["kpi_dashboard", periodMonth] });
       const prev = qc.getQueryData<KpiRow[]>(["kpi_dashboard", periodMonth]);
       qc.setQueryData<KpiRow[]>(["kpi_dashboard", periodMonth], (old) =>
-        (old ?? []).map((r) => r.employee_id === v.employeeId ? { ...r, employment_type: v.type } : r),
+        (old ?? []).map((r) =>
+          r.employee_id === v.employeeId ? { ...r, employment_type: v.type } : r,
+        ),
       );
       return { prev };
     },
@@ -739,22 +1035,35 @@ function KpiTab() {
             Live · Operations sync
           </span>
         </Label>
-        <Input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} className="h-9 w-[160px]" />
+        <Input
+          type="month"
+          value={period}
+          onChange={(e) => setPeriod(e.target.value)}
+          className="h-9 w-[160px]"
+        />
       </div>
       <div className="space-y-1">
         <Label className="text-xs">Department</Label>
         <Select value={dept} onValueChange={setDept}>
-          <SelectTrigger className="h-9 w-[160px]"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-9 w-[160px]">
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All departments</SelectItem>
-            {departments.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+            {departments.map((d) => (
+              <SelectItem key={d} value={d}>
+                {d}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
       <div className="space-y-1">
         <Label className="text-xs">Employment type</Label>
         <Select value={type} onValueChange={setTypeFilter}>
-          <SelectTrigger className="h-9 w-[140px]"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-9 w-[140px]">
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All</SelectItem>
             <SelectItem value="on_site">On-Site</SelectItem>
@@ -764,7 +1073,12 @@ function KpiTab() {
       </div>
       <div className="space-y-1 flex-1 min-w-[200px]">
         <Label className="text-xs">Search</Label>
-        <Input placeholder="Employee name" value={search} onChange={(e) => setSearch(e.target.value)} className="h-9" />
+        <Input
+          placeholder="Employee name"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="h-9"
+        />
       </div>
     </div>
   );
@@ -774,7 +1088,11 @@ function KpiTab() {
       {filters}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <KpiCard label="Avg KPI" value={summary.avgKpi.toFixed(1)} suffix="%" />
-        <KpiCard label="Bonus Eligible" value={`${summary.eligible}`} suffix={` / ${filtered.length}`} />
+        <KpiCard
+          label="Bonus Eligible"
+          value={`${summary.eligible}`}
+          suffix={` / ${filtered.length}`}
+        />
         <KpiCard label="Avg Attendance" value={summary.avgAtt.toFixed(1)} suffix="%" />
         <KpiCard label="Final Bonus Total" value={formatMMKCompact(summary.totalBonus)} />
       </div>
@@ -805,47 +1123,94 @@ function KpiTab() {
               </thead>
               <tbody>
                 {isLoading && (
-                  <tr><td colSpan={10} className="px-4 py-8 text-center text-muted-foreground">
-                    <Loader2 className="mx-auto h-4 w-4 animate-spin" />
-                  </td></tr>
+                  <tr>
+                    <td colSpan={10} className="px-4 py-8 text-center text-muted-foreground">
+                      <Loader2 className="mx-auto h-4 w-4 animate-spin" />
+                    </td>
+                  </tr>
                 )}
                 {!isLoading && filtered.length === 0 && (
-                  <tr><td colSpan={10} className="px-4 py-8 text-center text-sm text-muted-foreground">No employees match the filters.</td></tr>
+                  <tr>
+                    <td
+                      colSpan={10}
+                      className="px-4 py-8 text-center text-sm text-muted-foreground"
+                    >
+                      No employees match the filters.
+                    </td>
+                  </tr>
                 )}
                 {filtered.map((r) => {
                   const isOpen = expanded === r.employee_id;
                   return (
                     <Fragment key={r.employee_id}>
-                      <tr className="cursor-pointer border-t border-border hover:bg-muted/30" onClick={() => setExpanded(isOpen ? null : r.employee_id)}>
+                      <tr
+                        className="cursor-pointer border-t border-border hover:bg-muted/30"
+                        onClick={() => setExpanded(isOpen ? null : r.employee_id)}
+                      >
                         <td className="px-4 py-3">
                           <div className="font-medium">{r.full_name}</div>
-                          <div className="text-xs text-muted-foreground">{r.job_position} · {r.department}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {r.job_position} · {r.department}
+                          </div>
                         </td>
                         <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                           <Select
                             value={r.employment_type}
-                            onValueChange={(v) => typeMut.mutate({ employeeId: r.employee_id, type: v as "remote" | "on_site" })}
+                            onValueChange={(v) =>
+                              typeMut.mutate({
+                                employeeId: r.employee_id,
+                                type: v as "remote" | "on_site",
+                              })
+                            }
                           >
-                            <SelectTrigger className="h-7 w-[110px] text-xs"><SelectValue /></SelectTrigger>
+                            <SelectTrigger className="h-7 w-[110px] text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="on_site">On-Site</SelectItem>
                               <SelectItem value="remote">Remote</SelectItem>
                             </SelectContent>
                           </Select>
                         </td>
-                        <td className="px-4 py-3 text-right">{formatMMKCompact(r.base_salary_mmk)}</td>
                         <td className="px-4 py-3 text-right">
-                          <span className="font-medium">{Number(r.task_completion_pct).toFixed(0)}%</span>
-                          <div className="text-[10px] text-muted-foreground">{r.tasks_done}/{r.tasks_total}</div>
+                          {formatMMKCompact(r.base_salary_mmk)}
                         </td>
-                        <td className="px-4 py-3 text-right">{Number(r.attendance_pct).toFixed(0)}%</td>
-                        <td className="px-4 py-3 text-right">{Number(r.working_hours).toFixed(0)}h</td>
-                        <td className="px-4 py-3 text-right">{Number(r.overtime_hours ?? 0) > 0 ? <span className="text-amber-600 font-medium">{Number(r.overtime_hours).toFixed(0)}h</span> : <span className="text-muted-foreground">—</span>}</td>
-                        <td className="px-4 py-3 text-right font-medium">{Number(r.kpi_score).toFixed(1)}</td>
+                        <td className="px-4 py-3 text-right">
+                          <span className="font-medium">
+                            {Number(r.task_completion_pct).toFixed(0)}%
+                          </span>
+                          <div className="text-[10px] text-muted-foreground">
+                            {r.tasks_done}/{r.tasks_total}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {Number(r.attendance_pct).toFixed(0)}%
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {Number(r.working_hours).toFixed(0)}h
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {Number(r.overtime_hours ?? 0) > 0 ? (
+                            <span className="text-amber-600 font-medium">
+                              {Number(r.overtime_hours).toFixed(0)}h
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right font-medium">
+                          {Number(r.kpi_score).toFixed(1)}
+                        </td>
                         <td className="px-4 py-3 text-center">
-                          {r.final_eligible
-                            ? <Badge className="bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15">Yes</Badge>
-                            : <Badge variant="secondary" className="text-[10px]">No</Badge>}
+                          {r.final_eligible ? (
+                            <Badge className="bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15">
+                              Yes
+                            </Badge>
+                          ) : (
+                            <Badge variant="secondary" className="text-[10px]">
+                              No
+                            </Badge>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-right text-emerald-600">
                           {r.final_bonus_mmk > 0 ? `+${formatMMKCompact(r.final_bonus_mmk)}` : "—"}
@@ -855,14 +1220,50 @@ function KpiTab() {
                         <tr className="border-t border-border bg-muted/20">
                           <td colSpan={10} className="px-4 py-3 text-xs text-muted-foreground">
                             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                              <div><span className="text-foreground font-medium">{r.days_present}</span> days present</div>
-                              <div><span className="text-foreground font-medium">{r.days_late}</span> days late</div>
-                              <div><span className="text-foreground font-medium">{r.days_absent}</span> days absent</div>
-                              <div><span className="text-foreground font-medium">{r.tasks_done}/{r.tasks_total}</span> tasks completed</div>
-                              <div>Level: <span className="text-foreground font-medium">{LEVEL_LABEL[r.level as EmployeeLevel] ?? r.level}</span></div>
-                              <div>Bonus tier: <span className="text-foreground font-medium">{bonusTier(Number(r.kpi_score))}</span></div>
-                              <div>Final bonus: <span className="text-foreground font-medium">{formatMMK(r.final_bonus_mmk)}</span></div>
-                              <div>Base salary: <span className="text-foreground font-medium">{formatMMK(r.base_salary_mmk)}</span></div>
+                              <div>
+                                <span className="text-foreground font-medium">
+                                  {r.days_present}
+                                </span>{" "}
+                                days present
+                              </div>
+                              <div>
+                                <span className="text-foreground font-medium">{r.days_late}</span>{" "}
+                                days late
+                              </div>
+                              <div>
+                                <span className="text-foreground font-medium">{r.days_absent}</span>{" "}
+                                days absent
+                              </div>
+                              <div>
+                                <span className="text-foreground font-medium">
+                                  {r.tasks_done}/{r.tasks_total}
+                                </span>{" "}
+                                tasks completed
+                              </div>
+                              <div>
+                                Level:{" "}
+                                <span className="text-foreground font-medium">
+                                  {LEVEL_LABEL[r.level as EmployeeLevel] ?? r.level}
+                                </span>
+                              </div>
+                              <div>
+                                Bonus tier:{" "}
+                                <span className="text-foreground font-medium">
+                                  {bonusTier(Number(r.kpi_score))}
+                                </span>
+                              </div>
+                              <div>
+                                Final bonus:{" "}
+                                <span className="text-foreground font-medium">
+                                  {formatMMK(r.final_bonus_mmk)}
+                                </span>
+                              </div>
+                              <div>
+                                Base salary:{" "}
+                                <span className="text-foreground font-medium">
+                                  {formatMMK(r.base_salary_mmk)}
+                                </span>
+                              </div>
                             </div>
                           </td>
                         </tr>
@@ -874,7 +1275,8 @@ function KpiTab() {
             </table>
           </div>
           <p className="text-xs text-muted-foreground">
-            Eligibility: On-Site requires KPI ≥ 80 and Attendance ≥ 85%. Remote requires KPI ≥ 75 and Attendance ≥ 90%. Admin overrides take precedence over system rules.
+            Eligibility: On-Site requires KPI ≥ 80 and Attendance ≥ 85%. Remote requires KPI ≥ 75
+            and Attendance ≥ 90%. Admin overrides take precedence over system rules.
           </p>
         </TabsContent>
 
@@ -891,7 +1293,15 @@ function KpiTab() {
 }
 
 /* ---------------- Eligible sub-tab ---------------- */
-function EligibleSubTab({ rows, periodMonth, isLoading }: { rows: KpiRow[]; periodMonth: string; isLoading: boolean }) {
+function EligibleSubTab({
+  rows,
+  periodMonth,
+  isLoading,
+}: {
+  rows: KpiRow[];
+  periodMonth: string;
+  isLoading: boolean;
+}) {
   const qc = useQueryClient();
   const setElig = useServerFn(setKpiEligibility);
   const mut = useMutation({
@@ -901,9 +1311,15 @@ function EligibleSubTab({ rows, periodMonth, isLoading }: { rows: KpiRow[]; peri
       await qc.cancelQueries({ queryKey: ["kpi_dashboard", periodMonth] });
       const prev = qc.getQueryData<KpiRow[]>(["kpi_dashboard", periodMonth]);
       qc.setQueryData<KpiRow[]>(["kpi_dashboard", periodMonth], (old) =>
-        (old ?? []).map((r) => r.employee_id === v.employeeId
-          ? { ...r, eligible_override: v.eligible, final_eligible: v.eligible ?? r.system_eligible }
-          : r),
+        (old ?? []).map((r) =>
+          r.employee_id === v.employeeId
+            ? {
+                ...r,
+                eligible_override: v.eligible,
+                final_eligible: v.eligible ?? r.system_eligible,
+              }
+            : r,
+        ),
       );
       return { prev };
     },
@@ -932,20 +1348,40 @@ function EligibleSubTab({ rows, periodMonth, isLoading }: { rows: KpiRow[]; peri
           </tr>
         </thead>
         <tbody>
-          {isLoading && <tr><td colSpan={6} className="px-4 py-8 text-center"><Loader2 className="mx-auto h-4 w-4 animate-spin" /></td></tr>}
-          {!isLoading && rows.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No employees.</td></tr>}
+          {isLoading && (
+            <tr>
+              <td colSpan={6} className="px-4 py-8 text-center">
+                <Loader2 className="mx-auto h-4 w-4 animate-spin" />
+              </td>
+            </tr>
+          )}
+          {!isLoading && rows.length === 0 && (
+            <tr>
+              <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
+                No employees.
+              </td>
+            </tr>
+          )}
           {rows.map((r) => (
             <tr key={r.employee_id} className="border-t border-border hover:bg-muted/30">
               <td className="px-4 py-3">
                 <div className="font-medium">{r.full_name}</div>
-                <div className="text-xs text-muted-foreground">{r.job_position} · {r.department}</div>
+                <div className="text-xs text-muted-foreground">
+                  {r.job_position} · {r.department}
+                </div>
               </td>
               <td className="px-4 py-3 text-right">{Number(r.kpi_score).toFixed(1)}</td>
               <td className="px-4 py-3 text-right">{Number(r.attendance_pct).toFixed(0)}%</td>
               <td className="px-4 py-3 text-center">
-                {r.system_eligible
-                  ? <Badge variant="outline" className="border-emerald-500/40 text-emerald-700">Yes</Badge>
-                  : <Badge variant="outline" className="text-muted-foreground">No</Badge>}
+                {r.system_eligible ? (
+                  <Badge variant="outline" className="border-emerald-500/40 text-emerald-700">
+                    Yes
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-muted-foreground">
+                    No
+                  </Badge>
+                )}
               </td>
               <td className="px-4 py-3 text-center">
                 <div className="flex items-center justify-center gap-2">
@@ -956,15 +1392,20 @@ function EligibleSubTab({ rows, periodMonth, isLoading }: { rows: KpiRow[]; peri
                   />
                   <span className="text-xs">
                     {r.final_eligible ? "Yes" : "No"}
-                    {r.eligible_override !== null && <span className="ml-1 text-amber-600">(override)</span>}
+                    {r.eligible_override !== null && (
+                      <span className="ml-1 text-amber-600">(override)</span>
+                    )}
                   </span>
                 </div>
               </td>
               <td className="px-4 py-3 text-right">
                 {r.eligible_override !== null && (
-                  <Button size="sm" variant="ghost"
+                  <Button
+                    size="sm"
+                    variant="ghost"
                     onClick={() => mut.mutate({ employeeId: r.employee_id, eligible: null })}
-                    disabled={mut.isPending}>
+                    disabled={mut.isPending}
+                  >
                     Reset
                   </Button>
                 )}
@@ -978,7 +1419,15 @@ function EligibleSubTab({ rows, periodMonth, isLoading }: { rows: KpiRow[]; peri
 }
 
 /* ---------------- Bonus sub-tab ---------------- */
-function BonusSubTab({ rows, periodMonth, isLoading }: { rows: KpiRow[]; periodMonth: string; isLoading: boolean }) {
+function BonusSubTab({
+  rows,
+  periodMonth,
+  isLoading,
+}: {
+  rows: KpiRow[];
+  periodMonth: string;
+  isLoading: boolean;
+}) {
   const qc = useQueryClient();
   const setBonus = useServerFn(setKpiBonusOverride);
   const [dlg, setDlg] = useState<{ row: KpiRow } | null>(null);
@@ -993,7 +1442,9 @@ function BonusSubTab({ rows, periodMonth, isLoading }: { rows: KpiRow[]; periodM
 
   const mut = useMutation({
     mutationFn: (v: { employeeId: string; amountMmk: number | null; note: string | null }) =>
-      setBonus({ data: { employeeId: v.employeeId, periodMonth, amountMmk: v.amountMmk, note: v.note } }),
+      setBonus({
+        data: { employeeId: v.employeeId, periodMonth, amountMmk: v.amountMmk, note: v.note },
+      }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["kpi_dashboard", periodMonth] });
       qc.invalidateQueries({ queryKey: ["payroll_lines"] });
@@ -1006,8 +1457,14 @@ function BonusSubTab({ rows, periodMonth, isLoading }: { rows: KpiRow[]; periodM
   function save() {
     if (!dlg) return;
     const n = Number(amount);
-    if (!Number.isFinite(n) || n < 0) { toast.error("Enter a valid amount"); return; }
-    if (!note.trim()) { toast.error("Reason note is required"); return; }
+    if (!Number.isFinite(n) || n < 0) {
+      toast.error("Enter a valid amount");
+      return;
+    }
+    if (!note.trim()) {
+      toast.error("Reason note is required");
+      return;
+    }
     mut.mutate({ employeeId: dlg.row.employee_id, amountMmk: Math.round(n), note: note.trim() });
   }
 
@@ -1030,36 +1487,73 @@ function BonusSubTab({ rows, periodMonth, isLoading }: { rows: KpiRow[]; periodM
             </tr>
           </thead>
           <tbody>
-            {isLoading && <tr><td colSpan={6} className="px-4 py-8 text-center"><Loader2 className="mx-auto h-4 w-4 animate-spin" /></td></tr>}
-            {!isLoading && rows.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No employees.</td></tr>}
+            {isLoading && (
+              <tr>
+                <td colSpan={6} className="px-4 py-8 text-center">
+                  <Loader2 className="mx-auto h-4 w-4 animate-spin" />
+                </td>
+              </tr>
+            )}
+            {!isLoading && rows.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
+                  No employees.
+                </td>
+              </tr>
+            )}
             {rows.map((r) => {
               const overridden = r.bonus_override_mmk !== null;
               return (
                 <tr key={r.employee_id} className="border-t border-border hover:bg-muted/30">
                   <td className="px-4 py-3">
                     <div className="font-medium">{r.full_name}</div>
-                    <div className="text-xs text-muted-foreground">{r.job_position} · {r.department}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {r.job_position} · {r.department}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    {r.final_eligible
-                      ? <Badge className="bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15">Yes</Badge>
-                      : <Badge variant="secondary">No</Badge>}
+                    {r.final_eligible ? (
+                      <Badge className="bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/15">
+                        Yes
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary">No</Badge>
+                    )}
                   </td>
-                  <td className="px-4 py-3 text-right text-muted-foreground">{formatMMKCompact(r.system_bonus_mmk)}</td>
+                  <td className="px-4 py-3 text-right text-muted-foreground">
+                    {formatMMKCompact(r.system_bonus_mmk)}
+                  </td>
                   <td className="px-4 py-3 text-right font-medium text-emerald-600">
                     {formatMMKCompact(r.final_bonus_mmk)}
-                    {overridden && <span className="ml-1 text-[10px] text-amber-600">(override)</span>}
+                    {overridden && (
+                      <span className="ml-1 text-[10px] text-amber-600">(override)</span>
+                    )}
                   </td>
-                  <td className="px-4 py-3 max-w-[240px] truncate text-xs text-muted-foreground" title={r.override_note ?? ""}>
+                  <td
+                    className="px-4 py-3 max-w-[240px] truncate text-xs text-muted-foreground"
+                    title={r.override_note ?? ""}
+                  >
                     {r.override_note ?? "—"}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-1">
-                      <Button size="sm" variant="outline" disabled={!r.final_eligible || mut.isPending} onClick={() => openDialog(r)}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={!r.final_eligible || mut.isPending}
+                        onClick={() => openDialog(r)}
+                      >
                         {overridden ? "Edit" : "Override"}
                       </Button>
                       {overridden && (
-                        <Button size="sm" variant="ghost" onClick={() => reset(r)} disabled={mut.isPending}>Reset</Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => reset(r)}
+                          disabled={mut.isPending}
+                        >
+                          Reset
+                        </Button>
                       )}
                     </div>
                   </td>
@@ -1072,23 +1566,51 @@ function BonusSubTab({ rows, periodMonth, isLoading }: { rows: KpiRow[]; periodM
 
       <Dialog open={!!dlg} onOpenChange={(o) => !o && setDlg(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Override bonus · {dlg?.row.full_name}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>Override bonus · {dlg?.row.full_name}</DialogTitle>
+          </DialogHeader>
           <div className="space-y-3">
             <div className="rounded-lg bg-muted/40 p-3 text-xs">
-              <div>System recommended: <span className="font-medium text-foreground">{formatMMK(dlg?.row.system_bonus_mmk ?? 0)}</span></div>
-              <div>KPI: <span className="font-medium text-foreground">{Number(dlg?.row.kpi_score ?? 0).toFixed(1)}</span> · Tier: <span className="font-medium text-foreground">{bonusTier(Number(dlg?.row.kpi_score ?? 0))}</span></div>
+              <div>
+                System recommended:{" "}
+                <span className="font-medium text-foreground">
+                  {formatMMK(dlg?.row.system_bonus_mmk ?? 0)}
+                </span>
+              </div>
+              <div>
+                KPI:{" "}
+                <span className="font-medium text-foreground">
+                  {Number(dlg?.row.kpi_score ?? 0).toFixed(1)}
+                </span>{" "}
+                · Tier:{" "}
+                <span className="font-medium text-foreground">
+                  {bonusTier(Number(dlg?.row.kpi_score ?? 0))}
+                </span>
+              </div>
             </div>
             <div>
               <Label className="text-xs">Final bonus (MMK)</Label>
-              <Input type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Input
+                type="number"
+                min={0}
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
             </div>
             <div>
               <Label className="text-xs">Reason (required)</Label>
-              <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Outstanding client deal closed this month" rows={3} />
+              <Textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="e.g. Outstanding client deal closed this month"
+                rows={3}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDlg(null)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => setDlg(null)}>
+              Cancel
+            </Button>
             <Button onClick={save} disabled={mut.isPending || !note.trim()}>
               {mut.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Save
             </Button>
@@ -1099,13 +1621,13 @@ function BonusSubTab({ rows, periodMonth, isLoading }: { rows: KpiRow[]; periodM
   );
 }
 
-
 function KpiCard({ label, value, suffix }: { label: string; value: string; suffix?: string }) {
   return (
     <div className="rounded-xl border border-border bg-card p-3">
       <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="mt-1 font-display text-2xl font-semibold tracking-tight">
-        {value}<span className="text-base font-normal text-muted-foreground">{suffix ?? ""}</span>
+        {value}
+        <span className="text-base font-normal text-muted-foreground">{suffix ?? ""}</span>
       </div>
     </div>
   );

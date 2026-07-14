@@ -69,7 +69,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0.01 250);
 
-  /* Signature Mandai red */
+  /* Signature App red */
   --primary: oklch(0.605 0.22 25);
   --primary-foreground: oklch(0.99 0 0);
   --primary-glow: oklch(0.7 0.24 25);

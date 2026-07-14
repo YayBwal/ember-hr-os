@@ -52,7 +52,15 @@ function ToolCard({ trace }: { trace: ToolTrace }) {
 
   let table: React.ReactNode = null;
   if (trace.name === "payroll_summary" && Array.isArray(r.rows)) {
-    const rows = r.rows as { name: string; base_mmk: number; performance_bonus_mmk: number; bonus_mmk: number; deduction_mmk: number; total_mmk: number; kpi: number }[];
+    const rows = r.rows as {
+      name: string;
+      base_mmk: number;
+      performance_bonus_mmk: number;
+      bonus_mmk: number;
+      deduction_mmk: number;
+      total_mmk: number;
+      kpi: number;
+    }[];
     table = (
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-[11px]">
@@ -70,7 +78,9 @@ function ToolCard({ trace }: { trace: ToolTrace }) {
               <tr key={i} className="border-t border-border/40">
                 <td className="py-1 pr-2 truncate max-w-[110px]">{row.name}</td>
                 <td className="py-1 pr-2 text-right font-mono">{fmtMMK(row.base_mmk)}</td>
-                <td className="py-1 pr-2 text-right font-mono">{fmtMMK(row.performance_bonus_mmk + row.bonus_mmk)}</td>
+                <td className="py-1 pr-2 text-right font-mono">
+                  {fmtMMK(row.performance_bonus_mmk + row.bonus_mmk)}
+                </td>
                 <td className="py-1 pr-2 text-right font-mono">{fmtMMK(row.deduction_mmk)}</td>
                 <td className="py-1 text-right font-mono font-semibold">{fmtMMK(row.total_mmk)}</td>
               </tr>
@@ -78,12 +88,19 @@ function ToolCard({ trace }: { trace: ToolTrace }) {
           </tbody>
         </table>
         <div className="mt-1 text-[10px] text-muted-foreground">
-          Total: <span className="font-mono">{fmtMMK(Number(r.total_mmk ?? 0))} MMK</span> · {String(r.employee_count ?? rows.length)} employees
+          Total: <span className="font-mono">{fmtMMK(Number(r.total_mmk ?? 0))} MMK</span> ·{" "}
+          {String(r.employee_count ?? rows.length)} employees
         </div>
       </div>
     );
   } else if (trace.name === "kpi_ranking" && Array.isArray(r.rows)) {
-    const rows = r.rows as { name: string; position: string | null; kpi: number; task_completion: number; attendance: number }[];
+    const rows = r.rows as {
+      name: string;
+      position: string | null;
+      kpi: number;
+      task_completion: number;
+      attendance: number;
+    }[];
     table = (
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-[11px]">
@@ -125,7 +142,12 @@ function ToolCard({ trace }: { trace: ToolTrace }) {
       </div>
     );
   } else if (trace.name === "team_overview" && Array.isArray(r.teams)) {
-    const teams = r.teams as { name: string; department: string | null; members: number; avg_kpi: number }[];
+    const teams = r.teams as {
+      name: string;
+      department: string | null;
+      members: number;
+      avg_kpi: number;
+    }[];
     table = (
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-[11px]">
@@ -149,12 +171,19 @@ function ToolCard({ trace }: { trace: ToolTrace }) {
       </div>
     );
   } else if (trace.name === "search_candidates" && Array.isArray(r.candidates)) {
-    const list = r.candidates as { full_name: string; role_applied: string | null; status: string; ai_match_score: number }[];
+    const list = r.candidates as {
+      full_name: string;
+      role_applied: string | null;
+      status: string;
+      ai_match_score: number;
+    }[];
     table = (
       <div className="mt-2 space-y-1 text-[11px]">
         {list.map((c, i) => (
           <div key={i} className="flex items-center justify-between">
-            <span className="truncate">{c.full_name} · <span className="text-muted-foreground">{c.role_applied}</span></span>
+            <span className="truncate">
+              {c.full_name} · <span className="text-muted-foreground">{c.role_applied}</span>
+            </span>
             <span className="font-mono">{c.ai_match_score}%</span>
           </div>
         ))}
@@ -192,22 +221,25 @@ export function AiCopilot() {
     if (open) inputRef.current?.focus();
   }, [open]);
 
-  const runActions = useCallback((actions: AiAction[] | undefined) => {
-    if (!actions) return;
-    for (const a of actions) {
-      if (a.type === "navigate") {
-        try {
-          const [path, search] = a.to.split("?");
-          const params: Record<string, string> = {};
-          if (search) for (const [k, v] of new URLSearchParams(search)) params[k] = v;
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          router.navigate({ to: path as any, search: params as any });
-        } catch (e) {
-          console.warn("navigate failed", e);
+  const runActions = useCallback(
+    (actions: AiAction[] | undefined) => {
+      if (!actions) return;
+      for (const a of actions) {
+        if (a.type === "navigate") {
+          try {
+            const [path, search] = a.to.split("?");
+            const params: Record<string, string> = {};
+            if (search) for (const [k, v] of new URLSearchParams(search)) params[k] = v;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            router.navigate({ to: path as any, search: params as any });
+          } catch (e) {
+            console.warn("navigate failed", e);
+          }
         }
       }
-    }
-  }, [router]);
+    },
+    [router],
+  );
 
   const send = useCallback(async () => {
     const text = input.trim();
@@ -239,7 +271,7 @@ export function AiCopilot() {
           size="lg"
           variant={open ? "default" : "outline"}
           className="h-14 w-14 rounded-full shadow-xl"
-          title="Mandai Copilot (text)"
+          title="App Copilot (text)"
         >
           <MessageSquare className="h-5 w-5" />
         </Button>
@@ -251,7 +283,7 @@ export function AiCopilot() {
             <div className="flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
               <span className="text-xs font-mono uppercase tracking-[0.18em] text-muted-foreground">
-                Mandai Copilot
+                App Copilot
               </span>
             </div>
             <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setOpen(false)}>
@@ -331,8 +363,17 @@ export function AiCopilot() {
                 placeholder="Ask anything…"
                 className="flex-1 resize-none rounded-md border border-border bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary max-h-32"
               />
-              <Button onClick={() => void send()} disabled={busy || !input.trim()} size="icon" className="h-8 w-8">
-                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+              <Button
+                onClick={() => void send()}
+                disabled={busy || !input.trim()}
+                size="icon"
+                className="h-8 w-8"
+              >
+                {busy ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Send className="h-3.5 w-3.5" />
+                )}
               </Button>
             </div>
           </div>

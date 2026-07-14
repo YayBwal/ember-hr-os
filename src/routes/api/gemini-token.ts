@@ -8,8 +8,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 
-const AUTH_TOKENS_URL =
-  "https://generativelanguage.googleapis.com/v1alpha/auth_tokens";
+const AUTH_TOKENS_URL = "https://generativelanguage.googleapis.com/v1alpha/auth_tokens";
 
 export const Route = createFileRoute("/api/gemini-token")({
   server: {
@@ -44,10 +43,9 @@ export const Route = createFileRoute("/api/gemini-token")({
         if (!res.ok) {
           const text = await res.text().catch(() => "");
           console.error("[gemini-token] mint failed", res.status, text);
-          return new Response(
-            `Token mint failed (${res.status}): ${text.slice(0, 300)}`,
-            { status: 502 },
-          );
+          return new Response(`Token mint failed (${res.status}): ${text.slice(0, 300)}`, {
+            status: 502,
+          });
         }
         const json = (await res.json()) as { name?: string };
         if (!json.name) {

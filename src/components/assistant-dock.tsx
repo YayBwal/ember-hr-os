@@ -32,7 +32,14 @@ function ToolCard({ trace }: { trace: ToolTrace }) {
     <div className="mt-2 h-40">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={trace.chart.data} margin={{ top: 4, right: 8, left: 0, bottom: 24 }}>
-          <XAxis dataKey="label" tick={{ fontSize: 10 }} angle={-30} textAnchor="end" interval={0} height={40} />
+          <XAxis
+            dataKey="label"
+            tick={{ fontSize: 10 }}
+            angle={-30}
+            textAnchor="end"
+            interval={0}
+            height={40}
+          />
           <YAxis tick={{ fontSize: 10 }} width={48} />
           <Tooltip />
           <Bar dataKey="value" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
@@ -42,22 +49,33 @@ function ToolCard({ trace }: { trace: ToolTrace }) {
   );
   let table: React.ReactNode = null;
   if (trace.name === "payroll_summary" && Array.isArray(r.rows)) {
-    const rows = r.rows as { name: string; base_mmk: number; performance_bonus_mmk: number; bonus_mmk: number; deduction_mmk: number; total_mmk: number }[];
+    const rows = r.rows as {
+      name: string;
+      base_mmk: number;
+      performance_bonus_mmk: number;
+      bonus_mmk: number;
+      deduction_mmk: number;
+      total_mmk: number;
+    }[];
     table = (
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-[11px]">
-          <thead className="text-muted-foreground"><tr>
-            <th className="text-left font-medium pr-2 pb-1">Name</th>
-            <th className="text-right font-medium pr-2 pb-1">Base</th>
-            <th className="text-right font-medium pr-2 pb-1">Bonus</th>
-            <th className="text-right font-medium pb-1">Total</th>
-          </tr></thead>
+          <thead className="text-muted-foreground">
+            <tr>
+              <th className="text-left font-medium pr-2 pb-1">Name</th>
+              <th className="text-right font-medium pr-2 pb-1">Base</th>
+              <th className="text-right font-medium pr-2 pb-1">Bonus</th>
+              <th className="text-right font-medium pb-1">Total</th>
+            </tr>
+          </thead>
           <tbody>
             {rows.slice(0, 12).map((row, i) => (
               <tr key={i} className="border-t border-border/40">
                 <td className="py-1 pr-2 truncate max-w-[110px]">{row.name}</td>
                 <td className="py-1 pr-2 text-right font-mono">{fmtMMK(row.base_mmk)}</td>
-                <td className="py-1 pr-2 text-right font-mono">{fmtMMK(row.performance_bonus_mmk + row.bonus_mmk)}</td>
+                <td className="py-1 pr-2 text-right font-mono">
+                  {fmtMMK(row.performance_bonus_mmk + row.bonus_mmk)}
+                </td>
                 <td className="py-1 text-right font-mono font-semibold">{fmtMMK(row.total_mmk)}</td>
               </tr>
             ))}
@@ -69,16 +87,23 @@ function ToolCard({ trace }: { trace: ToolTrace }) {
       </div>
     );
   } else if (trace.name === "kpi_ranking" && Array.isArray(r.rows)) {
-    const rows = r.rows as { name: string; kpi: number; task_completion: number; attendance: number }[];
+    const rows = r.rows as {
+      name: string;
+      kpi: number;
+      task_completion: number;
+      attendance: number;
+    }[];
     table = (
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-[11px]">
-          <thead className="text-muted-foreground"><tr>
-            <th className="text-left font-medium pr-2 pb-1">#</th>
-            <th className="text-left font-medium pr-2 pb-1">Name</th>
-            <th className="text-right font-medium pr-2 pb-1">KPI</th>
-            <th className="text-right font-medium pb-1">Attend</th>
-          </tr></thead>
+          <thead className="text-muted-foreground">
+            <tr>
+              <th className="text-left font-medium pr-2 pb-1">#</th>
+              <th className="text-left font-medium pr-2 pb-1">Name</th>
+              <th className="text-right font-medium pr-2 pb-1">KPI</th>
+              <th className="text-right font-medium pb-1">Attend</th>
+            </tr>
+          </thead>
           <tbody>
             {rows.map((row, i) => (
               <tr key={i} className="border-t border-border/40">
@@ -137,28 +162,32 @@ export function AssistantDock() {
     if (chatScrollRef.current) chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
   }, [chatLines, busy]);
   useEffect(() => {
-    if (voiceScrollRef.current) voiceScrollRef.current.scrollTop = voiceScrollRef.current.scrollHeight;
+    if (voiceScrollRef.current)
+      voiceScrollRef.current.scrollTop = voiceScrollRef.current.scrollHeight;
   }, [voiceLines]);
   useEffect(() => {
     if (open && mode === "chat") inputRef.current?.focus();
   }, [open, mode]);
 
-  const runActions = useCallback((actions: AiAction[] | undefined) => {
-    if (!actions) return;
-    for (const a of actions) {
-      if (a.type === "navigate") {
-        try {
-          const [path, search] = a.to.split("?");
-          const params: Record<string, string> = {};
-          if (search) for (const [k, v] of new URLSearchParams(search)) params[k] = v;
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          router.navigate({ to: path as any, search: params as any });
-        } catch (e) {
-          console.warn("navigate failed", e);
+  const runActions = useCallback(
+    (actions: AiAction[] | undefined) => {
+      if (!actions) return;
+      for (const a of actions) {
+        if (a.type === "navigate") {
+          try {
+            const [path, search] = a.to.split("?");
+            const params: Record<string, string> = {};
+            if (search) for (const [k, v] of new URLSearchParams(search)) params[k] = v;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            router.navigate({ to: path as any, search: params as any });
+          } catch (e) {
+            console.warn("navigate failed", e);
+          }
         }
       }
-    }
-  }, [router]);
+    },
+    [router],
+  );
 
   const send = useCallback(async () => {
     const text = input.trim();
@@ -181,34 +210,37 @@ export function AssistantDock() {
   }, [input, busy, chat, runActions]);
 
   /* voice handlers */
-  const handleVoiceEvent = useCallback((e: LiveEvent) => {
-    if (e.type === "status") setVoiceStatus(e.status);
-    else if (e.type === "user_text" || e.type === "ai_text") {
-      const who: "you" | "ai" = e.type === "user_text" ? "you" : "ai";
-      setVoiceLines((prev) => {
-        const last = prev[prev.length - 1];
-        if (last && last.who === who && last.partial) {
-          const copy = prev.slice(0, -1);
-          return [...copy, { ...last, text: e.text, partial: e.partial }];
+  const handleVoiceEvent = useCallback(
+    (e: LiveEvent) => {
+      if (e.type === "status") setVoiceStatus(e.status);
+      else if (e.type === "user_text" || e.type === "ai_text") {
+        const who: "you" | "ai" = e.type === "user_text" ? "you" : "ai";
+        setVoiceLines((prev) => {
+          const last = prev[prev.length - 1];
+          if (last && last.who === who && last.partial) {
+            const copy = prev.slice(0, -1);
+            return [...copy, { ...last, text: e.text, partial: e.partial }];
+          }
+          return [...prev, { id: crypto.randomUUID(), who, text: e.text, partial: e.partial }];
+        });
+      } else if (e.type === "action") {
+        if (e.action.type === "navigate") {
+          try {
+            const [path, search] = e.action.to.split("?");
+            const params: Record<string, string> = {};
+            if (search) for (const [k, v] of new URLSearchParams(search)) params[k] = v;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            router.navigate({ to: path as any, search: params as any });
+          } catch (err) {
+            console.warn("navigate failed", err);
+          }
         }
-        return [...prev, { id: crypto.randomUUID(), who, text: e.text, partial: e.partial }];
-      });
-    } else if (e.type === "action") {
-      if (e.action.type === "navigate") {
-        try {
-          const [path, search] = e.action.to.split("?");
-          const params: Record<string, string> = {};
-          if (search) for (const [k, v] of new URLSearchParams(search)) params[k] = v;
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          router.navigate({ to: path as any, search: params as any });
-        } catch (err) {
-          console.warn("navigate failed", err);
-        }
+      } else if (e.type === "error") {
+        toast.error(e.message);
       }
-    } else if (e.type === "error") {
-      toast.error(e.message);
-    }
-  }, [router]);
+    },
+    [router],
+  );
 
   const startVoice = useCallback(async () => {
     setVoiceLines([]);
@@ -241,7 +273,12 @@ export function AssistantDock() {
     }
   };
 
-  useEffect(() => () => { void sessionRef.current?.stop(); }, []);
+  useEffect(
+    () => () => {
+      void sessionRef.current?.stop();
+    },
+    [],
+  );
 
   const statusLabel: Record<LiveStatus, string> = {
     idle: "Ready",
@@ -264,8 +301,8 @@ export function AssistantDock() {
               ? "ring-4 ring-primary/40 animate-pulse"
               : ""
           }`}
-          aria-label="Mandai Assistant"
-          title="Mandai Assistant"
+          aria-label="App Assistant"
+          title="App Assistant"
         >
           {voiceActive ? <Mic className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
         </Button>
@@ -280,7 +317,9 @@ export function AssistantDock() {
                 type="button"
                 onClick={() => switchMode("chat")}
                 className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-[11px] font-mono uppercase tracking-[0.14em] transition ${
-                  mode === "chat" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  mode === "chat"
+                    ? "bg-card text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <MessageSquare className="h-3 w-3" /> Chat
@@ -289,16 +328,24 @@ export function AssistantDock() {
                 type="button"
                 onClick={() => switchMode("voice")}
                 className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-[11px] font-mono uppercase tracking-[0.14em] transition ${
-                  mode === "voice" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  mode === "voice"
+                    ? "bg-card text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Mic className="h-3 w-3" /> Voice
                 {voiceActive && (
-                  <span className={`ml-0.5 h-1.5 w-1.5 rounded-full ${
-                    voiceStatus === "speaking" ? "bg-primary animate-pulse" :
-                    voiceStatus === "listening" ? "bg-emerald-500 animate-pulse" :
-                    voiceStatus === "error" ? "bg-destructive" : "bg-muted-foreground"
-                  }`} />
+                  <span
+                    className={`ml-0.5 h-1.5 w-1.5 rounded-full ${
+                      voiceStatus === "speaking"
+                        ? "bg-primary animate-pulse"
+                        : voiceStatus === "listening"
+                          ? "bg-emerald-500 animate-pulse"
+                          : voiceStatus === "error"
+                            ? "bg-destructive"
+                            : "bg-muted-foreground"
+                    }`}
+                  />
                 )}
               </button>
             </div>
@@ -308,7 +355,12 @@ export function AssistantDock() {
                   {statusLabel[voiceStatus]}
                 </span>
               )}
-              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setOpen(false)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6"
+                onClick={() => setOpen(false)}
+              >
                 <X className="h-3 w-3" />
               </Button>
             </div>
@@ -344,9 +396,13 @@ export function AssistantDock() {
                 )}
                 {chatLines.map((l) => (
                   <div key={l.id} className={l.who === "you" ? "flex justify-end" : ""}>
-                    <div className={l.who === "you"
-                      ? "max-w-[85%] rounded-2xl bg-primary px-3 py-1.5 text-primary-foreground text-xs"
-                      : "max-w-full"}>
+                    <div
+                      className={
+                        l.who === "you"
+                          ? "max-w-[85%] rounded-2xl bg-primary px-3 py-1.5 text-primary-foreground text-xs"
+                          : "max-w-full"
+                      }
+                    >
                       {l.who === "you" ? (
                         <span className="whitespace-pre-wrap">{l.text}</span>
                       ) : (
@@ -354,7 +410,9 @@ export function AssistantDock() {
                           <div className="prose prose-sm prose-neutral dark:prose-invert max-w-none text-[13px] [&_p]:my-1 [&_ul]:my-1 [&_ol]:my-1 [&_table]:text-xs">
                             <ReactMarkdown>{l.text}</ReactMarkdown>
                           </div>
-                          {l.tools?.map((t, i) => <ToolCard key={i} trace={t} />)}
+                          {l.tools?.map((t, i) => (
+                            <ToolCard key={i} trace={t} />
+                          ))}
                         </>
                       )}
                     </div>
@@ -382,8 +440,17 @@ export function AssistantDock() {
                     placeholder="Ask anything…"
                     className="flex-1 resize-none rounded-md border border-border bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary max-h-32"
                   />
-                  <Button onClick={() => void send()} disabled={busy || !input.trim()} size="icon" className="h-8 w-8">
-                    {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                  <Button
+                    onClick={() => void send()}
+                    disabled={busy || !input.trim()}
+                    size="icon"
+                    className="h-8 w-8"
+                  >
+                    {busy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Send className="h-3.5 w-3.5" />
+                    )}
                   </Button>
                   <Button
                     onClick={() => switchMode("voice")}
@@ -409,7 +476,9 @@ export function AssistantDock() {
                       <Mic className="h-6 w-6 text-primary" />
                     </div>
                     <p className="text-xs text-muted-foreground max-w-[240px]">
-                      စကားပြောပါ — Speak (Burmese or English).<br />Latency ~300ms.
+                      စကားပြောပါ — Speak (Burmese or English).
+                      <br />
+                      Latency ~300ms.
                     </p>
                     <Button size="sm" onClick={() => void startVoice()}>
                       <Mic className="h-3.5 w-3.5 mr-1.5" /> Start Voice
@@ -426,13 +495,17 @@ export function AssistantDock() {
                     key={l.id}
                     className={`${l.who === "ai" ? "text-foreground" : "text-muted-foreground"} ${l.partial ? "opacity-70 italic" : ""}`}
                   >
-                    <span className={`text-[10px] font-mono uppercase tracking-[0.18em] mr-1 ${
-                      l.who === "ai" ? "text-primary" : "text-emerald-600 dark:text-emerald-400"
-                    }`}>
+                    <span
+                      className={`text-[10px] font-mono uppercase tracking-[0.18em] mr-1 ${
+                        l.who === "ai" ? "text-primary" : "text-emerald-600 dark:text-emerald-400"
+                      }`}
+                    >
                       {l.who === "ai" ? "AI" : "YOU"}
                     </span>
                     {l.text}
-                    {l.partial && <span className="ml-1 inline-block w-1 h-3 align-middle bg-current animate-pulse" />}
+                    {l.partial && (
+                      <span className="ml-1 inline-block w-1 h-3 align-middle bg-current animate-pulse" />
+                    )}
                   </div>
                 ))}
                 {voiceStatus === "thinking" && (
@@ -461,7 +534,12 @@ export function AssistantDock() {
                   >
                     <MessageSquare className="h-3.5 w-3.5" />
                   </Button>
-                  <Button size="sm" variant="destructive" onClick={() => void stopVoice()} className="h-8 ml-auto">
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => void stopVoice()}
+                    className="h-8 ml-auto"
+                  >
                     <Phone className="h-3.5 w-3.5 mr-1.5 rotate-[135deg]" /> End
                   </Button>
                 </div>

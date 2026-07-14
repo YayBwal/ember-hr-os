@@ -38,7 +38,7 @@ function monthStart(d?: string) {
 
 export const getKpiDashboard = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { periodMonth?: string }) => d ?? {})
+  .validator((d: { periodMonth?: string }) => d ?? {})
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase.rpc("compute_kpi_dashboard", {
       _period_month: monthStart(data.periodMonth),
@@ -49,7 +49,7 @@ export const getKpiDashboard = createServerFn({ method: "POST" })
 
 export const setEmploymentType = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { employeeId: string; type: "remote" | "on_site" }) => d)
+  .validator((d: { employeeId: string; type: "remote" | "on_site" }) => d)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("employees")
@@ -61,7 +61,7 @@ export const setEmploymentType = createServerFn({ method: "POST" })
 
 export const setKpiEligibility = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { employeeId: string; periodMonth: string; eligible: boolean | null }) => d)
+  .validator((d: { employeeId: string; periodMonth: string; eligible: boolean | null }) => d)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("set_kpi_eligibility", {
       _employee_id: data.employeeId,
@@ -74,13 +74,20 @@ export const setKpiEligibility = createServerFn({ method: "POST" })
 
 export const setKpiBonusOverride = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { employeeId: string; periodMonth: string; amountMmk: number | null; note: string | null }) => {
-    if (d.amountMmk !== null && (!Number.isFinite(d.amountMmk) || d.amountMmk < 0)) {
-      throw new Error("Bonus amount must be >= 0");
-    }
-    if (d.note && d.note.length > 500) throw new Error("Note too long");
-    return d;
-  })
+  .validator(
+    (d: {
+      employeeId: string;
+      periodMonth: string;
+      amountMmk: number | null;
+      note: string | null;
+    }) => {
+      if (d.amountMmk !== null && (!Number.isFinite(d.amountMmk) || d.amountMmk < 0)) {
+        throw new Error("Bonus amount must be >= 0");
+      }
+      if (d.note && d.note.length > 500) throw new Error("Note too long");
+      return d;
+    },
+  )
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("set_kpi_bonus_override", {
       _employee_id: data.employeeId,
